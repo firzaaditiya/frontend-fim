@@ -8,7 +8,11 @@ export function formatNumber(
   value: number | null | undefined,
   lang: FormatLang = 'id',
 ): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '0';
+  // Nilai yang tidak diketahui ditampilkan sebagai '—', bukan '0': '0'
+  // adalah angka yang menyesatkan (mis. 0 anomali padahal backend tidak
+  // terjangkau). Pemanggil yang memang butuh angka pasti memakai ?? 0
+  // secara eksplisit di tempatnya.
+  if (value === null || value === undefined || Number.isNaN(value)) return '—';
   return value.toLocaleString(localeOf(lang));
 }
 
@@ -114,12 +118,15 @@ export function dirname(path: string | null | undefined): string {
   return index > 0 ? normalized.slice(0, index) : '';
 }
 
-export function errorMessage(error: unknown, fallback: string): string {
-  const err = error as {
-    response?: { data?: { error?: string; message?: string } };
-    message?: string;
-  };
-  return err?.response?.data?.error || err?.response?.data?.message || err?.message || fallback;
+export function errorMessage(_error: unknown, fallback: string): string {
+  // Sengaja TIDAK memakai pesan mentah dari server: string itu ditulis
+  // untuk log/diagnostik (bahasa Inggris, kadang berisi detail internal)
+  // dan tidak pantas tampil ke operator. Pemanggil selalu menyediakan
+  // fallback berbahasa pengguna; pemetaan status HTTP yang lebih halus
+  // dilakukan di tempat pemanggil bila diperlukan (lihat LoginPage).
+  // Parameter pertama dipertahankan agar 5 call site di SettingsPage
+  // tidak perlu diubah; underscore menandakan sengaja tidak dipakai.
+  return fallback;
 }
 
 export const ACTION_LABELS: Record<string, string> = {
@@ -127,4 +134,6 @@ export const ACTION_LABELS: Record<string, string> = {
   CREATED: 'CREATED',
   DELETED: 'DELETED',
   UNREADABLE: 'UNREADABLE',
+  MODE_CHANGED: 'MODE_CHANGED',
+  RELEASED: 'RELEASED',
 };

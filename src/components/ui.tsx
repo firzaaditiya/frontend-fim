@@ -259,10 +259,12 @@ export function Toast({
 }) {
   const style = toastStyles[tone];
   const { t } = useI18n();
+  // Toast error memakai role="alert" (assertive): kegagalan harus
+  // diumumkan ke screen reader, bukan sekadar status sopan.
   return (
     <div
-      role="status"
-      aria-live="polite"
+      role={tone === 'error' ? 'alert' : 'status'}
+      aria-live={tone === 'error' ? 'assertive' : 'polite'}
       className={`animate-rise fixed bottom-5 right-5 z-[70] flex max-w-sm items-start gap-2.5 rounded-lg border ${style.border} bg-surface-strong px-3.5 py-3 text-xs text-foreground shadow-2xl`}
     >
       <span className="mt-0.5 shrink-0">{style.icon}</span>
@@ -301,10 +303,31 @@ export function ConfirmDialog({
   onClose: () => void;
 }) {
   const { t } = useI18n();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !busy) onClose();
+      if (event.key === 'Escape' && !busy) {
+        onClose();
+        return;
+      }
+      // Focus trap: Tab tidak boleh keluar dari dialog selama terbuka.
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => !el.hasAttribute('disabled'));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -330,6 +353,7 @@ export function ConfirmDialog({
       role="presentation"
     >
       <div
+        ref={dialogRef}
         className="animate-rise w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
         role="dialog"

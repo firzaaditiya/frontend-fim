@@ -17,7 +17,6 @@ import {
 import { getHealth, login as apiLogin, setupPassword } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
-import { errorMessage } from '../lib/format';
 import { Badge, Button, Field, Spinner } from '../components/ui';
 
 type Mode = 'login' | 'setup';
@@ -91,8 +90,8 @@ export default function LoginPage() {
 
     try {
       if (mode === 'setup') {
-        if (password.length < 8) {
-          setError(t('login.pwdMin8'));
+        if (password.length < 8 || password.length > 72) {
+          setError(t('login.pwdRange'));
           return;
         }
         if (password !== confirmPassword) {
@@ -112,9 +111,10 @@ export default function LoginPage() {
       login(res.data.role);
       navigate('/dashboard');
     } catch (err) {
-      // Pesan error dipetakan dari status HTTP, bukan dari pencocokan string
-      // terhadap pesan backend (rapuh) dan bukan pesan mentah server
-      // (sebelumnya "rate limit exceeded" berbahasa Inggris lolos ke UI).
+      // Pesan error dipetakan dari status HTTP saja, bukan dari pencocokan
+      // string terhadap pesan backend (rapuh: pesan setup berubah di
+      // v1.5.0 menjadi "username required and password must be 8-72
+      // characters", sehingga pencocokan lama tidak pernah cocok lagi).
       const status = (err as { response?: { status?: number } })?.response?.status;
       if (status === 429) {
         setError(t('login.rateLimited'));
@@ -122,13 +122,8 @@ export default function LoginPage() {
         setError(t('login.invalidCreds'));
       } else if (mode === 'setup' && status === 403) {
         setError(t('login.alreadyConfigured'));
-      } else if (mode === 'setup') {
-        const raw = errorMessage(err, t('login.authFailed'));
-        if (raw.includes('password must be at least 8')) {
-          setError(t('login.pwdMin8'));
-        } else {
-          setError(t('login.authFailed'));
-        }
+      } else if (mode === 'setup' && status === 400) {
+        setError(t('login.pwdRange'));
       } else {
         setError(t('login.authFailed'));
       }
@@ -300,6 +295,7 @@ export default function LoginPage() {
                     required
                     autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
                     minLength={mode === 'setup' ? 8 : undefined}
+                    maxLength={72}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? 'login-error' : undefined}
                   />
@@ -332,6 +328,7 @@ export default function LoginPage() {
                     required
                     autoComplete="new-password"
                     minLength={8}
+                    maxLength={72}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? 'login-error' : undefined}
                   />
@@ -370,6 +367,12 @@ export default function LoginPage() {
               <p className="mt-0.5 text-muted-foreground">{t('login.auditorAccess')}</p>
             </div>
           </div>
+
+          {/* Versi di bawah kartu login, khusus layar kecil: footer versi
+              ada di panel hero yang disembunyikan di bawah lg (L2). */}
+          <p className="mt-4 text-center text-[10px] text-muted-foreground lg:hidden">
+            {appVersion ? `FIM-IPL v${appVersion}` : 'FIM-IPL'}
+          </p>
         </div>
       </section>
 

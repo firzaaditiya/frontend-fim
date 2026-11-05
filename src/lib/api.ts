@@ -7,6 +7,9 @@ import axios from 'axios';
 const api = axios.create({
   baseURL: '/api/v1',
   withCredentials: true,
+  // Batas waktu 30 detik agar request yang menggantung tidak membuat UI
+  // menunggu tanpa batas; export ledger memakai batas yang lebih longgar.
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -58,7 +61,7 @@ export const getStats = () => api.get('/dashboard/stats');
 export const getStatus = () => api.get('/dashboard/status');
 
 // ---------- Ledger ----------
-export type BlockAction = 'MODIFIED' | 'CREATED' | 'DELETED' | 'UNREADABLE' | 'RELEASED';
+export type BlockAction = 'MODIFIED' | 'CREATED' | 'DELETED' | 'UNREADABLE' | 'RELEASED' | 'MODE_CHANGED';
 
 export const getBlocks = (
   page: number,
@@ -74,7 +77,7 @@ export const verifyChain = () => api.get('/ledger/verify');
 
 // Ledger export → mengembalikan JSON blob (untuk unduhan file).
 export const exportLedger = () =>
-  api.get('/ledger/export', { responseType: 'blob' });
+  api.get('/ledger/export', { responseType: 'blob', timeout: 120000 });
 
 // ---------- System ----------
 export interface SystemInfo {
@@ -104,6 +107,10 @@ export interface ScanMetric {
   files_scanned: number;
   anomalies: number;
   quarantined: number;
+  // Berkas non-kode >50 MB yang dilewati pada siklus ini (v1.5.0):
+  // dilaporkan, bukan didiamkan — berkasnya tetap ada, hanya hash-nya
+  // tidak dihitung.
+  skipped_oversize?: number;
   skipped?: boolean;
   skip_reason?: string;
 }

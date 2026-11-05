@@ -1,6 +1,6 @@
 # FIM-IPL Frontend
 
-**Versi: 1.4.0** (sama dengan rilis backend; `package.json`).
+**Versi: 1.5.0** (sama dengan rilis backend; `package.json`).
 
 Dashboard React + TypeScript + Vite untuk mengoperasikan FIM-IPL Backend.
 Repository ini mandiri: frontend dapat di-clone dan dijalankan tanpa file
@@ -13,12 +13,13 @@ dari luar repo saat dev hanyalah `FIM_API_PORT` dari environment.
 | --- | --- |
 | Node.js | ≥ 22.12.0 (LTS 22 atau lebih baru; produksi terverifikasi 24.22.2; lihat `.nvmrc`) |
 | React / React DOM | 19.2.6 |
-| Vite | 8.0.12 |
-| TypeScript | 6.0.2 |
+| Vite | 8.3.6 |
+| TypeScript | 6.0.3 |
 | Tailwind CSS / `@tailwindcss/vite` | 4.3.0 |
-| react-router-dom | 7.15.1 |
+| react-router-dom | 7.18.5 |
 | recharts | 3.8.1 |
-| axios | 1.16.1 |
+| axios | 1.21.0 |
+| lucide-react | 1.16.0 |
 
 ## Requirements
 
@@ -76,8 +77,8 @@ npm run preview
 `npm run preview` memakai port default Vite 4173, bukan 3000.
 
 Deploy isi `dist/` ke Nginx, Caddy, atau web server statis. Reverse proxy API
-ke backend sebaiknya memakai HTTPS dan hanya meneruskan endpoint yang memang
-diperlukan.
+ke backend sebaiknya memakai HTTPS; seluruh API berada di balik path `/api/`
+— jangan expose port backend langsung.
 
 ### Deployment produksi (PM2 + Nginx, seperti di TPQ Al-Fawwaz)
 
@@ -115,9 +116,21 @@ HTTPS ditangani Cloudflare di depan Nginx. `dist/` tidak di-commit
 ## Halaman dan Fungsi
 
 - **Dashboard:** kondisi baseline, jumlah file, anomali, karantina, performa
-  scan, status agent, dan status koneksi realtime.
-- **Audit Trail:** pencarian, filter aksi, pagination, detail block, export,
-  verifikasi chain, dan release karantina yang tercatat.
+  scan, status agent, dan status koneksi realtime. "Agent" di UI berarti
+  daemon pemindai FIM-IPL. Definisi angka (sama dengan README backend):
+  `safe_files` = berkas baseline yang saat ini tidak dikarantina (bukan
+  bukti bersih); `total_anomalies` = jumlah kumulatif blok anomali
+  sepanjang waktu, kecuali `RELEASED`; bar "Kesehatan integritas" hanya
+  menunjukkan 100% (hijau) bila tidak ada satu pun berkas dikarantina —
+  satu berkas dikarantina saja sudah merah, dan persentasenya memakai
+  floor agar 3900/3901 tampil 99%, bukan 100%. Bila backend tidak
+  terjangkau, angka tampil sebagai "—", bukan 0.
+- **Audit Trail:** pencarian, filter aksi (termasuk `MODE_CHANGED` sejak
+  v1.5.0), pagination, detail block (dengan mode lama/baru pada block
+  `MODE_CHANGED`), export, verifikasi chain, dan release karantina yang
+  tercatat. Verifikasi yang gagal dijalankan (backend tidak terjangkau)
+  ditampilkan terpisah sebagai "Verifikasi gagal dijalankan" — bukan
+  sebagai rantai rusak.
 - **Settings:** monitoring, maintenance, baseline, Telegram, backup, dan akun
   Auditor.
 - **System:** versi, OS, worker, interval, watch path, dan postur sistem.
@@ -134,11 +147,15 @@ POST /api/v1/secure-gate
 Login tidak mengembalikan token apa pun di body JSON: server menulis cookie
 `fim_session` (`Path=/api/v1`, `HttpOnly`, `SameSite=Lax`, `Secure` di
 produksi). Sesi dipulihkan setelah refresh lewat `GET /api/v1/auth/me`, dan
-diakhiri lewat `POST /api/v1/auth/logout`. Header `Authorization: Bearer`
-tidak lagi diterima oleh backend. Versi aplikasi di footer login diambil
-dari `GET /api/v1/healthz` (publik), bukan hardcode. Bila login dibatasi
-rate limit (429), halaman menampilkan "Terlalu banyak percobaan masuk. Coba
-lagi setelah 60 detik." — bukan pesan mentah server.
+diakhiri lewat `POST /api/v1/auth/logout` — sejak v1.5.0 logout juga
+mencabut sesi itu di sisi server, bukan hanya menghapus cookie. Header
+`Authorization: Bearer` tidak lagi diterima oleh backend. Versi aplikasi
+di footer login diambil dari `GET /api/v1/healthz` (publik), bukan
+hardcode: di layar besar versi tampil di panel hero, di layar kecil di
+bawah kartu login (sejak v1.5.0); sidebar dan footer dasbor memakai sumber
+yang sama. Bila login dibatasi rate limit (429), halaman menampilkan
+"Terlalu banyak percobaan masuk. Coba lagi setelah 60 detik." — bukan
+pesan mentah server.
 
 Login path frontend meng-hardcode `/secure-gate` (lihat `src/lib/api.ts`):
 bila `login_path` backend diubah, login dashboard rusak kecuali frontend
@@ -151,8 +168,8 @@ bukan pengganti RBAC server.
 ## Security Notes
 
 - Tidak ada token di `localStorage` (kecuali preferensi bahasa `fim_lang`,
-  yang bukan kredensial). Sisa token dari versi lama dihapus otomatis saat
-  aplikasi pertama kali dibuka setelah update.
+  yang bukan kredensial). Sisa token dari versi lama dihapus otomatis
+  setiap kali aplikasi dibuka.
 - Cookie memakai `HttpOnly`, `SameSite=Lax`, dan `Secure` di produksi
   (`FIM_COOKIE_SECURE=1`); untuk dev HTTP lokal, backend dijalankan dengan
   `FIM_COOKIE_SECURE=0`.
@@ -167,12 +184,25 @@ bukan pengganti RBAC server.
   membatasi dampaknya. Isolasi OS dan secret management adalah tanggung jawab
   deployment backend.
 
-## Text and UX Principles
+## Keamanan dependensi
+
+`npm audit` per rilis v1.5.0 (2026-11-05, di server produksi): dependensi
+produksi **0 vulnerability** (`npm audit --omit=dev`). Sisa 10 moderate
+semuanya dev-only (rantai eslint/typescript-eslint) dengan satu akar:
+minimatch < 11.0.1 (CVE-2026-118764, DoS lewat glob pattern) — perbaikannya
+menunggu rilis eslint/typescript-eslint yang memakai minimatch 11, dan
+saran `npm audit fix --force` adalah downgrade eslint 10 ke 9, jadi tidak
+diambil. Exploit-nya butuh pola glob dari penyerang; ESLint hanya memproses
+pola dari konfigurasi proyek sendiri. `npm audit fix` (tanpa `--force`)
+sebelumnya menaikkan axios 1.16.1 → 1.21.0, vite 8.0.13 → 8.3.6, dan
+react-router 7.15.1 → 7.18.5, sehingga 5 high + 1 low + 2 moderate
+tertutup.
 
 - Bahasa Indonesia menjadi default; English tersedia lewat language toggle.
 - Copy berorientasi operator: menjelaskan apa yang terjadi dan langkah berikutnya.
 - Tidak memakai klaim seperti "100% aman" atau "tidak dapat ditembus".
-- Status kosong, error, loading, dan fallback realtime dijelaskan secara nyata.
+- Status kosong, error, loading, dan fallback polling (20 detik) dijelaskan
+  secara nyata.
 - SSE menjadi jalur utama; bila SSE terputus, dasbor memuat ulang data
   ringkasan setiap 20 detik sampai SSE tersambung lagi (reconnect dengan
   backoff, maks. 15 detik).
@@ -196,6 +226,72 @@ npm ci
 ```
 
 Jangan memakai `node_modules` Windows dari WSL/Linux atau sebaliknya.
+
+### Login berputar ke halaman masuk (loop 401)
+
+Sesi kedaluwarsa atau dicabut (mis. setelah logout di tab lain). Login
+ulang. Bila loop terjadi segera setelah login berhasil, periksa apakah
+cookie `fim_session` tertahan: pastikan frontend dan API satu origin
+(lihat contoh Nginx di atas) dan `FIM_COOKIE_SECURE` sesuai skema
+(`1` untuk HTTPS, `0` hanya untuk dev HTTP lokal).
+
+### Login ditolak 429
+
+Terlalu banyak percobaan masuk: tunggu 60 detik (`Retry-After: 60` dari
+backend). Jangan membanjiri endpoint dengan retry otomatis — limiter
+login adalah 10 percobaan/menit per IP.
+
+### Backend tidak terjangkau
+
+Dasbor menampilkan "—" pada angka dan "Tidak dapat memuat ringkasan
+sistem" (bukan angka 0). Cek `curl http://127.0.0.1:8080/api/v1/healthz`
+dari server; bila gagal, periksa `systemctl status fim-ipl`.
+
+### CORS / allowlist kosong
+
+Bila dashboard dibuka dari origin berbeda dan backend menolak, periksa
+`allowed_origins` di `config.json` atau `FIM_ALLOWED_ORIGINS`. Tanpa
+allowlist, backend fail-closed: hanya same-origin yang lolos, dan
+`allowed_origins` tidak bisa diubah dari dashboard.
+
+### Salah port API
+
+`FIM_API_PORT` di `.env` harus sama dengan port backend (`8080` di
+produksi). Dev server memakai `strictPort: true`, jadi port 3000 yang
+sudah terpakai membuat dev gagal start, bukan pindah port diam-diam.
+
+## Perubahan v1.5.0
+
+- Versi sidebar dan footer dasbor diambil dari `GET /api/v1/healthz`,
+  bukan hardcode (sebelumnya tertulis v1.0.0 saat aplikasi sudah v1.4.0);
+  versi juga tampil di bawah kartu login pada layar kecil.
+- axios 1.16.1 → 1.21.0 dan vite 8.0.13 → 8.3.6; react-router 7.15.1 →
+  7.18.5 via `npm audit fix`. Dependensi produksi: 0 vulnerability
+  (`npm audit --omit=dev`); sisa 10 moderate dev-only (lihat
+  §Keamanan dependensi).
+- Bar "Kesehatan integritas" kini terdefinisi: 100% (hijau) hanya bila
+  tidak ada berkas dikarantina; bila ada, persentase memakai floor dan
+  warnanya merah.
+- Verifikasi ledger yang gagal dijalankan tidak lagi ditampilkan sebagai
+  rantai rusak; ada state `verifyError` terpisah di Dashboard dan Audit
+  Trail.
+- Pesan error tidak lagi memakai string mentah server
+  (`errorMessage` kini hanya mengembalikan fallback berbahasa pengguna);
+  error login setup dipetakan dari status HTTP saja.
+- Angka yang tidak diketahui tampil sebagai "—", bukan 0 palsu; status
+  monitoring/mode yang belum termuat juga "—".
+- Teks login path menjelaskan keterkaitan hardcode (`/secure-gate`):
+  mengubah `login_path` backend membuat login dashboard gagal.
+- Audit Trail mendapat filter `MODE_CHANGED` dan detail block menampilkan
+  mode lama/baru; Settings menolak nilai interval/worker di luar rentang
+  dengan pesan (bukan dijepit diam-diam), `telegram_chat_id` dapat
+  dikosongkan (backend kini memakai pointer), dan rebuild baseline yang
+  ditolak 409 menampilkan jumlah berkas yang masih dikarantina.
+- Aksesibilitas: toast error memakai `role="alert"`, ConfirmDialog punya
+  focus trap, tombol filter Audit Trail memakai `aria-pressed`, banner
+  error memakai `role="alert"`.
+- `package.json` disamakan ke 1.5.0; 16 key i18n yang mati dihapus;
+  axios memakai timeout 30 detik (export ledger 120 detik).
 
 ## Perubahan v1.4.0
 

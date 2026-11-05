@@ -27,7 +27,6 @@ import {
 import {
   basename,
   dirname,
-  errorMessage,
   formatDateTime,
   formatRelative,
   shortHash,
@@ -51,6 +50,10 @@ interface Block {
   action: string;
   old_hash: string;
   new_hash: string;
+  // Mode lama/baru hanya terisi pada block MODE_CHANGED (v1.5.0);
+  // hash lama dan baru pada block itu sama persis.
+  old_mode?: string;
+  new_mode?: string;
   quarantined: boolean;
   quarantine_err?: string;
   prev_block_hash: string;
@@ -80,6 +83,7 @@ const FILTERS: Array<{ value: FilterValue; labelKey: string }> = [
   { value: 'ALL', labelKey: 'audit.filterAll' },
   { value: 'MODIFIED', labelKey: 'audit.filterModified' },
   { value: 'CREATED', labelKey: 'audit.filterCreated' },
+  { value: 'MODE_CHANGED', labelKey: 'audit.filterModeChanged' },
   { value: 'DELETED', labelKey: 'audit.filterDeleted' },
   { value: 'UNREADABLE', labelKey: 'audit.filterUnreadable' },
   { value: 'RELEASED', labelKey: 'audit.filterReleased' },
@@ -88,6 +92,7 @@ const FILTERS: Array<{ value: FilterValue; labelKey: string }> = [
 const ACTION_TONE: Record<string, 'danger' | 'warning' | 'muted' | 'success'> = {
   MODIFIED: 'danger',
   CREATED: 'warning',
+  MODE_CHANGED: 'warning',
   DELETED: 'muted',
   UNREADABLE: 'danger',
   RELEASED: 'success',
@@ -103,6 +108,9 @@ export default function AuditTrailPage() {
   const [searchInput, setSearchInput] = useState('');
   const [loading, setLoading] = useState(true);
   const [verify, setVerify] = useState<VerifyResult | null>(null);
+  // verifyError terpisah dari verify: verifikasi yang GAGAL DIJALANKAN
+  // (backend tidak terjangkau) bukan berarti rantai RUSAK.
+  const [verifyError, setVerifyError] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [selectedBlock, setSelectedBlock] = useState<Block | null>(null);
@@ -166,6 +174,7 @@ export default function AuditTrailPage() {
 
   const handleVerify = async () => {
     setVerifying(true);
+    setVerifyError('');
     try {
       const res = await verifyChain();
       setVerify(res.data);
@@ -173,12 +182,9 @@ export default function AuditTrailPage() {
         res.data.valid ? 'success' : 'error',
         res.data.valid ? t('audit.verifyIntactToast') : t('audit.verifyTamperedToast'),
       );
-    } catch (err) {
-      setVerify({
-        valid: false,
-        message: errorMessage(err, t('audit.verifyFailedMsg')),
-        total_blocks: 0,
-      });
+    } catch {
+      setVerify(null);
+      setVerifyError(t('audit.verifyFailedMsg'));
       showToast('error', t('audit.verifyFailed'));
     } finally {
       setVerifying(false);
@@ -219,8 +225,8 @@ export default function AuditTrailPage() {
       setReleaseTarget(null);
       setSelectedBlock(null);
       await fetchBlocks();
-    } catch (err) {
-      showToast('error', errorMessage(err, t('audit.releaseFailed')));
+    } catch {
+      showToast('error', t('audit.releaseFailed'));
     } finally {
       setReleasing(false);
     }
@@ -255,6 +261,19 @@ export default function AuditTrailPage() {
           </>
         }
       />
+
+      {verifyError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning"
+        >
+          <ShieldX className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <p className="font-semibold">{t('audit.verifyFailed')}</p>
+            <p className="mt-0.5 text-muted-foreground">{verifyError}</p>
+          </div>
+        </div>
+      )}
 
       {verify && (
         <div
@@ -291,6 +310,7 @@ export default function AuditTrailPage() {
             <button
               key={item.value}
               type="button"
+              aria-pressed={filter === item.value}
               onClick={() => handleFilter(item.value)}
               className={`rounded-md px-2.5 py-1.5 text-[10px] font-medium transition-colors ${
                 filter === item.value
@@ -615,6 +635,18 @@ function BlockDrawer({
 
           <section className="space-y-2.5">
             <SectionLabel>{t('audit.hashChain')}</SectionLabel>
+            {(block.old_mode || block.new_mode) && (
+              <div className="rounded-lg border border-border bg-background/50 px-2.5 py-2">
+                <div className="flex items-center justify-between gap-2 text-[10px]">
+                  <span className="text-muted-foreground">{t('audit.oldMode')}</span>
+                  <span className="font-mono text-foreground">{block.old_mode ?? '—'}</span>
+                </div>
+                <div className="mt-1 flex items-center justify-between gap-2 text-[10px]">
+                  <span className="text-muted-foreground">{t('audit.newMode')}</span>
+                  <span className="font-mono text-foreground">{block.new_mode ?? '—'}</span>
+                </div>
+              </div>
+            )}
             <HashRow label={t('audit.oldHash')} value={block.old_hash} />
             <HashRow label={t('audit.newHash')} value={block.new_hash} />
             <HashRow label={t('audit.prevBlock')} value={block.prev_block_hash} />

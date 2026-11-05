@@ -148,8 +148,20 @@ export default function SettingsPage() {
       return;
     }
 
-    const interval = Math.max(30, Math.min(86400, scanInterval || 300));
-    const workers = Math.max(1, Math.min(16, workerCount || 4));
+    // Nilai di luar rentang DITOLAK dengan pesan, bukan diam-diam dijepit:
+    // operator harus tahu bahwa angka yang ia ketik tidak dipakai.
+    if (
+      scanInterval < 30 ||
+      scanInterval > 86400 ||
+      workerCount < 1 ||
+      workerCount > 16
+    ) {
+      showToast('error', t('settings.outOfRange'));
+      return;
+    }
+
+    const interval = scanInterval;
+    const workers = workerCount;
 
     setSaving(true);
     try {
@@ -158,7 +170,9 @@ export default function SettingsPage() {
         scan_interval_sec: interval,
         worker_count: workers,
         telegram_token: telegramToken || undefined,
-        telegram_chat_id: telegramChatID || undefined,
+        // telegram_chat_id SELALU dikirim: string kosong berarti "hapus
+        // chat ID" (backend v1.5.0 memakai pointer, seperti webhook).
+        telegram_chat_id: telegramChatID,
         backup_webhook_url: webhookURL,
       });
       setTelegramToken('');
@@ -218,8 +232,8 @@ export default function SettingsPage() {
       showToast('error', t('settings.auditorUsernameRequired'));
       return;
     }
-    if (auditorPass.length < 8) {
-      showToast('error', t('settings.passwordMin8'));
+    if (auditorPass.length < 8 || auditorPass.length > 72) {
+      showToast('error', t('settings.passwordRange'));
       return;
     }
     setBusy('auditor');
@@ -291,13 +305,34 @@ export default function SettingsPage() {
         t('settings.baselineInitialized'),
       );
     } else {
-      await withBusy(
-        'update-baseline',
-        async () => {
-          await updateBaseline();
-        },
-        t('settings.baselineUpdated'),
-      );
+      // Baseline update ditolak 409 bila masih ada berkas dikarantina
+      // (v1.5.0): rebuild diam-diam akan menghapus berkas itu dari
+      // baseline, lalu pelepasan dilaporkan sebagai CREATED. Tampilkan
+      // jumlahnya agar operator tahu apa yang harus dilepas dulu.
+      setBusy('update-baseline');
+      try {
+        await updateBaseline();
+        showToast('success', t('settings.baselineUpdated'));
+        await fetchSettings();
+      } catch (err) {
+        const res = (
+          err as {
+            response?: { status?: number; data?: { quarantined_files?: unknown[] } };
+          }
+        )?.response;
+        if (res?.status === 409 && Array.isArray(res.data?.quarantined_files)) {
+          showToast(
+            'error',
+            t('settings.baselineBlocked', {
+              value: res.data.quarantined_files.length,
+            }),
+          );
+        } else {
+          showToast('error', t('settings.actionFailed'));
+        }
+      } finally {
+        setBusy(null);
+      }
     }
     setConfirm(null);
   };
@@ -349,19 +384,31 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatusCard
               label={t('settings.monitoring')}
-              value={settings?.is_monitoring ? t('nav.active') : t('nav.stopped')}
+              value={
+                settings
+                  ? settings.is_monitoring
+                    ? t('nav.active')
+                    : t('nav.stopped')
+                  : '—'
+              }
               tone={settings?.is_monitoring ? 'success' : 'muted'}
               icon={<Activity className="h-3.5 w-3.5" />}
             />
             <StatusCard
               label={t('settings.maintenance')}
-              value={settings?.maintenance_mode ? t('nav.maintenance') : t('nav.normal')}
+              value={
+                settings
+                  ? settings.maintenance_mode
+                    ? t('nav.maintenance')
+                    : t('nav.normal')
+                  : '—'
+              }
               tone={settings?.maintenance_mode ? 'warning' : 'muted'}
               icon={<Wrench className="h-3.5 w-3.5" />}
             />
             <StatusCard
               label={t('settings.interval')}
-              value={`${settings?.scan_interval_sec ?? 0}s`}
+              value={settings ? `${settings.scan_interval_sec}s` : '—'}
               tone="neutral"
               icon={<RefreshCw className="h-3.5 w-3.5" />}
             />

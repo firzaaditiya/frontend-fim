@@ -117,7 +117,10 @@ export default function SystemPage() {
       />
 
       {hasError && (
-        <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-[11px] text-danger">
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-[11px] text-danger"
+        >
           <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{t('system.loadFailed')}</span>
         </div>
@@ -127,7 +130,7 @@ export default function SystemPage() {
         <Card
           title={t('system.appInfo')}
           icon={<ShieldCheck className="h-4 w-4" />}
-          actions={<Badge tone="accent">v{info?.version ?? '1.0.0'}</Badge>}
+          actions={<Badge tone="accent">{info ? `v${info.version}` : '—'}</Badge>}
         >
           <p className="text-lg font-semibold tracking-tight text-foreground">FIM-IPL</p>
           <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
@@ -172,13 +175,25 @@ export default function SystemPage() {
           <div className="space-y-2 text-[10px]">
             <InfoRow
               label={t('settings.monitoring')}
-              value={info?.is_monitoring ? t('nav.active') : t('nav.stopped')}
-              tone={info?.is_monitoring ? 'success' : 'warning'}
+              value={
+                info
+                  ? info.is_monitoring
+                    ? t('nav.active')
+                    : t('nav.stopped')
+                  : '—'
+              }
+              tone={info ? (info.is_monitoring ? 'success' : 'warning') : 'neutral'}
             />
             <InfoRow
               label={t('settings.maintenance')}
-              value={info?.maintenance_mode ? t('nav.maintenance') : t('nav.normal')}
-              tone={info?.maintenance_mode ? 'warning' : 'neutral'}
+              value={
+                info
+                  ? info.maintenance_mode
+                    ? t('nav.maintenance')
+                    : t('nav.normal')
+                  : '—'
+              }
+              tone={info ? (info.maintenance_mode ? 'warning' : 'neutral') : 'neutral'}
             />
             <InfoRow
               label={t('system.watchPaths')}

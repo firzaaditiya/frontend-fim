@@ -107,6 +107,7 @@ interface VerifyResult {
 const ACTION_TONE: Record<string, 'danger' | 'warning' | 'muted'> = {
   MODIFIED: 'danger',
   CREATED: 'warning',
+  MODE_CHANGED: 'warning',
   DELETED: 'muted',
   UNREADABLE: 'danger',
 };
@@ -135,6 +136,10 @@ export default function DashboardPage() {
   const [releasing, setReleasing] = useState(false);
   const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [verify, setVerify] = useState<VerifyResult | null>(null);
+  // verifyError terpisah dari verify: verifikasi yang GAGAL DIJALANKAN
+  // (backend tidak terjangkau) bukan berarti rantai RUSAK. Tanpa pemisah
+  // ini, catch menampilkan BROKEN + toast "manipulasi terdeteksi".
+  const [verifyError, setVerifyError] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -226,16 +231,13 @@ export default function DashboardPage() {
 
   const handleVerify = async () => {
     setVerifying(true);
+    setVerifyError('');
     try {
       const res = await verifyChain();
       setVerify(res.data);
     } catch {
-      setVerify({
-        valid: false,
-        message: t('audit.verifyFailedMsg'),
-        total_blocks: 0,
-        verified_at: new Date().toISOString(),
-      });
+      setVerify(null);
+      setVerifyError(t('audit.verifyFailedMsg'));
     } finally {
       setVerifying(false);
     }
@@ -290,9 +292,19 @@ export default function DashboardPage() {
     metrics.length > 0
       ? Math.round(metrics.reduce((total, metric) => total + metric.elapsed_ms, 0) / metrics.length)
       : 0;
+  // Kesehatan integritas didefinisikan di sini, bukan dari ambang arbitrer:
+  // 100% (hijau) HANYA bila tidak ada satu pun berkas dikarantina.
+  // Bila ada ≥1 berkas dikarantina, persentase memakai floor agar 3900/3901
+  // tampil 99%, bukan 100% yang membulatkan bahaya menjadi "sehat".
+  const quarantinedCount =
+    stats && stats.total_files > 0
+      ? Math.max(0, stats.total_files - stats.safe_files)
+      : 0;
   const safePercentage =
     stats && stats.total_files > 0
-      ? Math.round((stats.safe_files / stats.total_files) * 100)
+      ? quarantinedCount === 0
+        ? 100
+        : Math.floor((stats.safe_files / stats.total_files) * 100)
       : 0;
   const chainValue = verify
     ? verify.valid
@@ -349,14 +361,30 @@ export default function DashboardPage() {
       />
 
       {loadError && (
-        <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-[11px] text-danger">
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-[11px] text-danger"
+        >
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{t(loadError)}</span>
         </div>
       )}
 
+      {verifyError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning"
+        >
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>{verifyError}</span>
+        </div>
+      )}
+
       {stats && stats.total_files === 0 && (
-        <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning">
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning"
+        >
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             {t('dash.noBaseline')}{' '}
@@ -424,7 +452,10 @@ export default function DashboardPage() {
           icon={<Activity className="h-4 w-4" />}
           actions={
             <span className="text-[10px] text-muted-foreground">
-              {t('dash.avg')} <span className="font-mono text-accent">{avgMs} ms</span>
+              {t('dash.avg')}{' '}
+              <span className="font-mono text-accent">
+                {metrics.length > 0 ? `${avgMs} ms` : '—'}
+              </span>
             </span>
           }
         >
@@ -641,13 +672,7 @@ export default function DashboardPage() {
             <div className="mb-2 flex items-center justify-between text-[10px]">
               <span className="text-muted-foreground">{t('dash.integrityHealth')}</span>
               <span
-                className={`font-mono ${
-                  safePercentage >= 90
-                    ? 'text-success'
-                    : safePercentage >= 70
-                      ? 'text-warning'
-                      : 'text-danger'
-                }`}
+                className={`font-mono ${safePercentage === 100 ? 'text-success' : 'text-danger'}`}
               >
                 {safePercentage}%
               </span>
@@ -655,11 +680,7 @@ export default function DashboardPage() {
             <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
-                  safePercentage >= 90
-                    ? 'bg-success'
-                    : safePercentage >= 70
-                      ? 'bg-warning'
-                      : 'bg-danger'
+                  safePercentage === 100 ? 'bg-success' : 'bg-danger'
                 }`}
                 style={{ width: `${safePercentage}%` }}
               />
@@ -789,21 +810,24 @@ export default function DashboardPage() {
             />
           </div>
 
-          {(stats?.total_anomalies ?? 0) > 0 ? (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-[10px] text-warning">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>
-                {t('dash.anomaliesRecordedMsg', {
-                  value: formatNumber(stats?.total_anomalies, lang),
-                })}
-              </span>
-            </div>
-          ) : (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 p-2.5 text-[10px] text-success">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>{t('dash.noAnomaliesMsg')}</span>
-            </div>
-          )}
+          {/* Banner anomali hanya bila stats berhasil dimuat: stats null
+              berarti backend tidak terjangkau, bukan "tidak ada anomali". */}
+          {stats &&
+            ((stats.total_anomalies ?? 0) > 0 ? (
+              <div className="mt-4 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-[10px] text-warning">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {t('dash.anomaliesRecordedMsg', {
+                    value: formatNumber(stats.total_anomalies, lang),
+                  })}
+                </span>
+              </div>
+            ) : (
+              <div className="mt-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 p-2.5 text-[10px] text-success">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>{t('dash.noAnomaliesMsg')}</span>
+              </div>
+            ))}
 
           {lastUpdated && (
             <p className="mt-4 text-center text-[9px] text-muted-foreground/60">

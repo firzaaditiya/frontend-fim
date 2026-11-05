@@ -33,6 +33,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback((newRole: UserRole) => {
+    // Validasi runtime, bukan hanya tipe: role datang dari respons API
+    // (any) dan role tak dikenal harus fail-closed, bukan tersimpan.
+    if (!isValidRole(newRole)) return;
     setRole(newRole);
     setIsAuthenticated(true);
   }, []);

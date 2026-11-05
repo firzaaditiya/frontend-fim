@@ -67,6 +67,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     let controller: AbortController | null = null;
     let retry = 0;
     let timer: number | undefined;
+    // 401 = sesi ditolak server: jangan reconnect — AuthProvider sudah
+    // membersihkan sesi dan pengguna harus login ulang. Tanpa flag ini,
+    // finally menjadwalkan reconnect setelah 401 (race).
+    let authFailed = false;
 
     const emit = (event: RealtimeEvent) => {
       setLastEvent(event);
@@ -93,6 +97,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         });
 
         if (res.status === 401) {
+          authFailed = true;
           window.dispatchEvent(new Event('auth:logout'));
           return;
         }
@@ -128,7 +133,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       } finally {
         if (!cancelled) {
           setConnected(false);
-          scheduleReconnect();
+          if (!authFailed) scheduleReconnect();
         }
       }
     };
