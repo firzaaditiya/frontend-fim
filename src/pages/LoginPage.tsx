@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -9,13 +9,12 @@ import {
   EyeOff,
   Fingerprint,
   Hash,
-  KeyRound,
   Languages,
   LockKeyhole,
   Radio,
   ShieldCheck,
 } from 'lucide-react';
-import { login as apiLogin, setupPassword } from '../lib/api';
+import { getHealth, login as apiLogin, setupPassword } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { errorMessage } from '../lib/format';
@@ -32,9 +31,26 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
+  // Versi diambil dari backend (/api/v1/healthz, publik), bukan hardcode:
+  // footer login pernah menampilkan v1.1.0 saat aplikasi sudah v1.3.0.
+  const [appVersion, setAppVersion] = useState('');
   const navigate = useNavigate();
   const { login } = useAuth();
   const { t, lang, toggleLang } = useI18n();
+
+  useEffect(() => {
+    let cancelled = false;
+    getHealth()
+      .then((res) => {
+        if (!cancelled && res.data?.version) setAppVersion(res.data.version);
+      })
+      .catch(() => {
+        // Versi tidak tampil bila backend tidak terjangkau; login tetap jalan.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const features = [
     {
@@ -96,15 +112,25 @@ export default function LoginPage() {
       login(res.data.role);
       navigate('/dashboard');
     } catch (err) {
-      const raw = errorMessage(err, t('login.authFailed'));
-      if (raw.includes('invalid credentials')) {
+      // Pesan error dipetakan dari status HTTP, bukan dari pencocokan string
+      // terhadap pesan backend (rapuh) dan bukan pesan mentah server
+      // (sebelumnya "rate limit exceeded" berbahasa Inggris lolos ke UI).
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 429) {
+        setError(t('login.rateLimited'));
+      } else if (status === 401) {
         setError(t('login.invalidCreds'));
-      } else if (raw.includes('password already configured')) {
+      } else if (mode === 'setup' && status === 403) {
         setError(t('login.alreadyConfigured'));
-      } else if (raw.includes('password must be at least 8')) {
-        setError(t('login.pwdMin8'));
+      } else if (mode === 'setup') {
+        const raw = errorMessage(err, t('login.authFailed'));
+        if (raw.includes('password must be at least 8')) {
+          setError(t('login.pwdMin8'));
+        } else {
+          setError(t('login.authFailed'));
+        }
       } else {
-        setError(raw);
+        setError(t('login.authFailed'));
       }
     } finally {
       setLoading(false);
@@ -177,8 +203,12 @@ export default function LoginPage() {
 
         <div className="relative flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-[10px] text-muted-foreground">
           <span>{t('login.footerEnv')}</span>
-          <span className="text-muted-foreground/40">·</span>
-          <span>v1.1.0</span>
+          {appVersion && (
+            <>
+              <span className="text-muted-foreground/40">·</span>
+              <span>v{appVersion}</span>
+            </>
+          )}
         </div>
       </section>
 
@@ -209,9 +239,6 @@ export default function LoginPage() {
 
           <div className="rounded-xl border border-border bg-card p-5 shadow-2xl sm:p-6">
             <div className="mb-5">
-              <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.24em] text-accent">
-                {t('login.secureGate')}
-              </p>
               <h2 className="text-lg font-semibold tracking-tight text-foreground">
                 {mode === 'login' ? t('login.signInTitle') : t('login.setupTitle')}
               </h2>
@@ -221,16 +248,22 @@ export default function LoginPage() {
             </div>
 
             {notice && (
-              <div className="mb-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 p-2.5 text-[11px] text-success">
+              <div
+                role="status"
+                className="mb-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 p-2.5 text-[11px] text-success"
+              >
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{notice}</span>
               </div>
             )}
 
             {error && (
-              <div className="mb-4 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-2.5 text-[11px] text-danger">
+              <div
+                role="alert"
+                className="mb-4 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-2.5 text-[11px] text-danger"
+              >
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>{error}</span>
+                <span id="login-error">{error}</span>
               </div>
             )}
 
@@ -250,6 +283,8 @@ export default function LoginPage() {
                   required
                   autoComplete="username"
                   autoFocus
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? 'login-error' : undefined}
                 />
               </Field>
 
@@ -264,6 +299,9 @@ export default function LoginPage() {
                     placeholder={t('login.passwordPlaceholder')}
                     required
                     autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
+                    minLength={mode === 'setup' ? 8 : undefined}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? 'login-error' : undefined}
                   />
                   <button
                     type="button"
@@ -293,6 +331,9 @@ export default function LoginPage() {
                     placeholder={t('login.confirmPlaceholder')}
                     required
                     autoComplete="new-password"
+                    minLength={8}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? 'login-error' : undefined}
                   />
                 </Field>
               )}
@@ -308,11 +349,7 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-[10px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <KeyRound className="h-3 w-3" />
-                JWT · bcrypt
-              </span>
+            <div className="mt-5 flex items-center justify-end border-t border-border pt-4 text-[10px] text-muted-foreground">
               <button
                 type="button"
                 onClick={() => switchMode(mode === 'login' ? 'setup' : 'login')}
@@ -333,10 +370,6 @@ export default function LoginPage() {
               <p className="mt-0.5 text-muted-foreground">{t('login.auditorAccess')}</p>
             </div>
           </div>
-
-          <p className="mt-5 text-center text-[10px] leading-relaxed text-muted-foreground/70">
-            {t('login.securityNote')}
-          </p>
         </div>
       </section>
 

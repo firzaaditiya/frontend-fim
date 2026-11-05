@@ -26,6 +26,12 @@ api.interceptors.response.use(
   }
 );
 
+// ---------- Health ----------
+// Liveness publik (tanpa autentikasi). Dipakai halaman login untuk
+// menampilkan versi backend yang sebenarnya, bukan versi hardcode.
+export const getHealth = () =>
+  api.get<{ status: string; version: string; uptime: number }>('/healthz');
+
 // ---------- Auth + RBAC ----------
 // Login TIDAK mengembalikan token (sejak v1.1.0): server menulis cookie
 // HttpOnly, dan respons hanya berisi role + username + expires_at.
