@@ -289,6 +289,8 @@ export function ConfirmDialog({
   cancelLabel,
   tone = 'danger',
   busy = false,
+  reasonLabel,
+  reasonPlaceholder,
   onConfirm,
   onClose,
 }: {
@@ -299,11 +301,25 @@ export function ConfirmDialog({
   cancelLabel?: string;
   tone?: 'danger' | 'warning' | 'accent';
   busy?: boolean;
-  onConfirm: () => void;
+  // Bila diisi, dialog menampilkan kolom alasan wajib (T-03, v1.6.0):
+  // alasan diteruskan ke onConfirm dan tombol konfirmasi nonaktif selama
+  // kolom kosong.
+  reasonLabel?: string;
+  reasonPlaceholder?: string;
+  onConfirm: (reason?: string) => void;
   onClose: () => void;
 }) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const [reason, setReason] = useState('');
+  // Alasan direset setiap dialog dibuka. Pola "adjusting state during
+  // render" dari dokumentasi React (bukan effect — setState di dalam
+  // effect dilarang lint karena memicu cascading renders).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) setReason('');
+  }
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -375,11 +391,35 @@ export function ConfirmDialog({
             )}
           </div>
         </div>
+        {reasonLabel && (
+          <div className="mt-4">
+            <label
+              htmlFor="confirm-dialog-reason"
+              className="mb-1.5 block text-[11px] font-medium text-foreground"
+            >
+              {reasonLabel}
+            </label>
+            <textarea
+              id="confirm-dialog-reason"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              rows={3}
+              maxLength={500}
+              placeholder={reasonPlaceholder}
+              className="w-full resize-none rounded-lg border border-input bg-background/70 px-3 py-2 text-[11px] text-foreground placeholder:text-muted-foreground/50 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/15"
+            />
+          </div>
+        )}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={busy} autoFocus>
             {cancelLabel ?? t('common.cancel')}
           </Button>
-          <Button variant="primary" onClick={onConfirm} loading={busy}>
+          <Button
+            variant="primary"
+            onClick={() => onConfirm(reasonLabel ? reason.trim() : undefined)}
+            loading={busy}
+            disabled={busy || (!!reasonLabel && reason.trim() === '')}
+          >
             {confirmLabel ?? t('common.confirm')}
           </Button>
         </div>

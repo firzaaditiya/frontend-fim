@@ -360,7 +360,7 @@ export default function Layout() {
 
         <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 border-t border-border px-4 py-4 text-[10px] text-muted-foreground/70 sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <span>
-            FIM-IPL {appVersion ? `v${appVersion}` : '—'} · Immutable Private Ledger · SHA-256
+            FIM-IPL {appVersion ? `v${appVersion}` : '—'} · Tamper-Evident Private Ledger · SHA-256
           </span>
           <span>{t('app.tagline')}</span>
         </footer>

@@ -50,12 +50,23 @@ interface Block {
   action: string;
   old_hash: string;
   new_hash: string;
-  // Mode lama/baru hanya terisi pada block MODE_CHANGED (v1.5.0);
-  // hash lama dan baru pada block itu sama persis.
+  // Mode lama/baru terisi pada block MODE_CHANGED dan QUARANTINE_BREACH
+  // (v1.5.0/v1.6.0); hash lama dan baru pada block itu sama persis.
+  // Pada blok v2, kedua mode ikut dihitung ke dalam block hash.
   old_mode?: string;
   new_mode?: string;
   quarantined: boolean;
   quarantine_err?: string;
+  // Versi formula block hash; tidak ada = v1 (formula lama), 2 = v2.
+  hash_version?: number;
+  // Pelaku dan keterangan aksi administratif (T-03, v1.6.0); kosong untuk
+  // temuan pemindaian.
+  actor?: string;
+  detail?: string;
+  // Digest dan jumlah berkas baseline (T-04, v1.6.0); hanya terisi pada
+  // blok BASELINE_INIT/BASELINE_UPDATE.
+  baseline_digest?: string;
+  baseline_count?: number;
   prev_block_hash: string;
   block_hash: string;
 }
@@ -84,18 +95,36 @@ const FILTERS: Array<{ value: FilterValue; labelKey: string }> = [
   { value: 'MODIFIED', labelKey: 'audit.filterModified' },
   { value: 'CREATED', labelKey: 'audit.filterCreated' },
   { value: 'MODE_CHANGED', labelKey: 'audit.filterModeChanged' },
+  { value: 'QUARANTINE_BREACH', labelKey: 'audit.filterQuarantineBreach' },
   { value: 'DELETED', labelKey: 'audit.filterDeleted' },
   { value: 'UNREADABLE', labelKey: 'audit.filterUnreadable' },
   { value: 'RELEASED', labelKey: 'audit.filterReleased' },
+  { value: 'BASELINE_INIT', labelKey: 'audit.filterBaselineInit' },
+  { value: 'BASELINE_UPDATE', labelKey: 'audit.filterBaselineUpdate' },
+  { value: 'MONITORING_START', labelKey: 'audit.filterMonitoringStart' },
+  { value: 'MONITORING_STOP', labelKey: 'audit.filterMonitoringStop' },
+  { value: 'MAINTENANCE_ON', labelKey: 'audit.filterMaintenanceOn' },
+  { value: 'MAINTENANCE_OFF', labelKey: 'audit.filterMaintenanceOff' },
+  { value: 'SETTINGS_CHANGED', labelKey: 'audit.filterSettingsChanged' },
+  { value: 'AUDITOR_SET', labelKey: 'audit.filterAuditorSet' },
 ];
 
 const ACTION_TONE: Record<string, 'danger' | 'warning' | 'muted' | 'success'> = {
   MODIFIED: 'danger',
   CREATED: 'warning',
   MODE_CHANGED: 'warning',
+  QUARANTINE_BREACH: 'danger',
   DELETED: 'muted',
   UNREADABLE: 'danger',
   RELEASED: 'success',
+  BASELINE_INIT: 'muted',
+  BASELINE_UPDATE: 'muted',
+  MONITORING_START: 'muted',
+  MONITORING_STOP: 'muted',
+  MAINTENANCE_ON: 'muted',
+  MAINTENANCE_OFF: 'muted',
+  SETTINGS_CHANGED: 'muted',
+  AUDITOR_SET: 'muted',
 };
 
 export default function AuditTrailPage() {
@@ -212,11 +241,11 @@ export default function AuditTrailPage() {
     }
   };
 
-  const handleRelease = async () => {
+  const handleRelease = async (reason?: string) => {
     if (!releaseTarget) return;
     setReleasing(true);
     try {
-      const res = await releaseQuarantine(releaseTarget.file_path);
+      const res = await releaseQuarantine(releaseTarget.file_path, reason ?? '');
       const mode = res.data?.restored_mode;
       showToast(
         'success',
@@ -505,6 +534,8 @@ export default function AuditTrailPage() {
         confirmLabel={t('audit.releaseConfirm')}
         tone="warning"
         busy={releasing}
+        reasonLabel={t('audit.releaseReasonLabel')}
+        reasonPlaceholder={t('audit.releaseReasonPlaceholder')}
         onConfirm={handleRelease}
         onClose={() => !releasing && setReleaseTarget(null)}
       />
@@ -651,6 +682,31 @@ function BlockDrawer({
             <HashRow label={t('audit.newHash')} value={block.new_hash} />
             <HashRow label={t('audit.prevBlock')} value={block.prev_block_hash} />
             <HashRow label={t('audit.blockHash')} value={block.block_hash} />
+            <div className="flex items-center justify-between gap-2 text-[10px]">
+              <span className="text-muted-foreground">{t('audit.hashVersion')}</span>
+              <span className="font-mono text-foreground">v{block.hash_version ?? 1}</span>
+            </div>
+            {block.actor && (
+              <div className="flex items-center justify-between gap-2 text-[10px]">
+                <span className="text-muted-foreground">{t('audit.actor')}</span>
+                <span className="text-right text-foreground">{block.actor}</span>
+              </div>
+            )}
+            {block.detail && (
+              <div className="flex items-start justify-between gap-2 text-[10px]">
+                <span className="shrink-0 text-muted-foreground">{t('audit.detail')}</span>
+                <span className="text-right leading-relaxed text-foreground">{block.detail}</span>
+              </div>
+            )}
+            {block.baseline_digest && (
+              <HashRow label={t('audit.baselineDigest')} value={block.baseline_digest} />
+            )}
+            {typeof block.baseline_count === 'number' && (
+              <div className="flex items-center justify-between gap-2 text-[10px]">
+                <span className="text-muted-foreground">{t('audit.baselineCount')}</span>
+                <span className="font-mono text-foreground">{block.baseline_count}</span>
+              </div>
+            )}
           </section>
 
           <div className="rounded-lg border border-border bg-surface p-3">

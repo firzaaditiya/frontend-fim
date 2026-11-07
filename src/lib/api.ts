@@ -61,7 +61,23 @@ export const getStats = () => api.get('/dashboard/stats');
 export const getStatus = () => api.get('/dashboard/status');
 
 // ---------- Ledger ----------
-export type BlockAction = 'MODIFIED' | 'CREATED' | 'DELETED' | 'UNREADABLE' | 'RELEASED' | 'MODE_CHANGED';
+export type BlockAction =
+  | 'MODIFIED'
+  | 'CREATED'
+  | 'DELETED'
+  | 'UNREADABLE'
+  | 'RELEASED'
+  | 'MODE_CHANGED'
+  | 'QUARANTINE_BREACH'
+  // Aksi administratif (T-03, v1.6.0).
+  | 'BASELINE_INIT'
+  | 'BASELINE_UPDATE'
+  | 'MONITORING_START'
+  | 'MONITORING_STOP'
+  | 'MAINTENANCE_ON'
+  | 'MAINTENANCE_OFF'
+  | 'SETTINGS_CHANGED'
+  | 'AUDITOR_SET';
 
 export const getBlocks = (
   page: number,
@@ -111,6 +127,11 @@ export interface ScanMetric {
   // dilaporkan, bukan didiamkan — berkasnya tetap ada, hanya hash-nya
   // tidak dihitung.
   skipped_oversize?: number;
+  // Berkas yang dikecualikan dari deteksi pada siklus ini (v1.6.0,
+  // T-05): tetap masuk baseline, tetapi tidak menghasilkan event atau
+  // karantina. Angkanya harus terlihat agar pengecualian tidak menjadi
+  // blind spot diam-diam.
+  excluded_files?: number;
   skipped?: boolean;
   skip_reason?: string;
 }
@@ -122,6 +143,7 @@ export const getMetrics = (limit = 100) =>
 export const getSettings = () => api.get('/settings');
 export const updateSettings = (data: {
   watch_paths?: string[];
+  exclude_globs?: string[];
   scan_interval_sec?: number;
   worker_count?: number;
   telegram_token?: string;
@@ -135,7 +157,8 @@ export const stopMonitoring = () => api.post('/monitoring/stop');
 
 // ---------- Baseline ----------
 export const initBaseline = () => api.post('/baseline/init');
-export const updateBaseline = () => api.post('/baseline/update');
+export const updateBaseline = (reason: string) =>
+  api.post('/baseline/update', { reason });
 
 // ---------- Maintenance Mode ----------
 export const enableMaintenance = () => api.post('/maintenance/enable');
@@ -162,8 +185,8 @@ export interface ReleaseResult {
   audited: boolean;
 }
 
-export const releaseQuarantine = (filePath: string) =>
-  api.post<ReleaseResult>('/quarantine/release', { file_path: filePath });
+export const releaseQuarantine = (filePath: string, reason: string) =>
+  api.post<ReleaseResult>('/quarantine/release', { file_path: filePath, reason });
 
 // ---------- Backup ----------
 export const runBackup = () => api.post('/backup/run');

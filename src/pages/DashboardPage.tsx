@@ -38,6 +38,7 @@ import {
   getQuarantinedList,
   getSettings,
   getStats,
+  getStatus,
   releaseQuarantine,
   verifyChain,
   type QuarantinedFile,
@@ -71,8 +72,23 @@ interface Stats {
   safe_files: number;
   total_anomalies: number;
   total_blocks: number;
+  excluded_files?: number;
   is_monitoring: boolean;
   maintenance_mode: boolean;
+}
+
+// Hasil verifikasi terjadwal terakhir (T-06, v1.6.0): dicatat server tiap
+// jam dan sekali sesaat setelah boot; null bila belum pernah ada.
+interface LastVerification {
+  verified_at: string;
+  chain_valid: boolean;
+  chain_message: string;
+  head_block_id?: string;
+  head_hash: string;
+  total_blocks: number;
+  baseline_match: boolean;
+  baseline_block_id?: string;
+  baseline_message: string;
 }
 
 interface SettingsSummary {
@@ -108,8 +124,18 @@ const ACTION_TONE: Record<string, 'danger' | 'warning' | 'muted'> = {
   MODIFIED: 'danger',
   CREATED: 'warning',
   MODE_CHANGED: 'warning',
+  QUARANTINE_BREACH: 'danger',
   DELETED: 'muted',
   UNREADABLE: 'danger',
+  RELEASED: 'muted',
+  BASELINE_INIT: 'muted',
+  BASELINE_UPDATE: 'muted',
+  MONITORING_START: 'muted',
+  MONITORING_STOP: 'muted',
+  MAINTENANCE_ON: 'muted',
+  MAINTENANCE_OFF: 'muted',
+  SETTINGS_CHANGED: 'muted',
+  AUDITOR_SET: 'muted',
 };
 
 const TOOLTIP_STYLE = {
@@ -136,6 +162,9 @@ export default function DashboardPage() {
   const [releasing, setReleasing] = useState(false);
   const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [verify, setVerify] = useState<VerifyResult | null>(null);
+  // Hasil verifikasi terjadwal terakhir (T-06): dibaca dari
+  // GET /dashboard/status, bukan dari tombol verifikasi manual di atas.
+  const [lastVerified, setLastVerified] = useState<LastVerification | null>(null);
   // verifyError terpisah dari verify: verifikasi yang GAGAL DIJALANKAN
   // (backend tidak terjangkau) bukan berarti rantai RUSAK. Tanpa pemisah
   // ini, catch menampilkan BROKEN + toast "manipulasi terdeteksi".
@@ -166,9 +195,10 @@ export default function DashboardPage() {
         getBlocks(1, 10),
         getSettings(),
         getQuarantinedList(),
+        getStatus(),
       ]);
 
-      const [statsRes, metricsRes, blocksRes, settingsRes, quarantinedRes] = results;
+      const [statsRes, metricsRes, blocksRes, settingsRes, quarantinedRes, statusRes] = results;
 
       if (statsRes.status === 'fulfilled') {
         setStats(statsRes.value.data);
@@ -189,6 +219,9 @@ export default function DashboardPage() {
       }
       if (quarantinedRes.status === 'fulfilled') {
         setQuarantined(quarantinedRes.value.data.files || []);
+      }
+      if (statusRes.status === 'fulfilled') {
+        setLastVerified(statusRes.value.data.last_verified ?? null);
       }
     } finally {
       inFlight.current = false;
@@ -246,11 +279,11 @@ export default function DashboardPage() {
   // Pelepasan dari dasbor (v1.3.0): pesan sukses memakai restored_mode
   // dari respons API, bukan angka izin yang ditebak, agar operator tidak
   // diberi tahu 0644 padahal yang dipulihkan adalah 0600 atau 0640.
-  const handleRelease = async () => {
+  const handleRelease = async (reason?: string) => {
     if (!releaseTarget) return;
     setReleasing(true);
     try {
-      const res = await releaseQuarantine(releaseTarget.file_path);
+      const res = await releaseQuarantine(releaseTarget.file_path, reason ?? '');
       const mode = res.data?.restored_mode;
       setToast({
         text: mode ? t('dash.releaseSuccessMode', { mode }) : t('dash.releaseSuccess'),
@@ -356,6 +389,8 @@ export default function DashboardPage() {
         confirmLabel={t('audit.releaseConfirm')}
         tone="warning"
         busy={releasing}
+        reasonLabel={t('audit.releaseReasonLabel')}
+        reasonPlaceholder={t('audit.releaseReasonPlaceholder')}
         onConfirm={handleRelease}
         onClose={() => !releasing && setReleaseTarget(null)}
       />
@@ -640,10 +675,23 @@ export default function DashboardPage() {
                   ? t('dash.lastCycleValue', {
                       anomalies: lastMetric.anomalies,
                       quarantined: lastMetric.quarantined,
+                      excluded: lastMetric.excluded_files ?? 0,
                     })
                   : '—'
               }
               icon={<Activity className="h-3 w-3" />}
+            />
+            <StatusRow
+              label={t('dash.lastVerified')}
+              value={
+                lastVerified
+                  ? lastVerified.chain_valid
+                    ? `${formatRelative(lastVerified.verified_at, lang)} · ${t('dash.chainOk')}${lastVerified.head_block_id ? ` (${lastVerified.head_block_id})` : ''}`
+                    : `${formatRelative(lastVerified.verified_at, lang)} · ${t('dash.chainBroken')}`
+                  : t('common.never')
+              }
+              tone={lastVerified ? (lastVerified.chain_valid ? 'success' : 'danger') : 'muted'}
+              icon={<ShieldCheck className="h-3 w-3" />}
             />
           </div>
 
@@ -851,21 +899,41 @@ export default function DashboardPage() {
           />
         ) : (
           <div className="divide-y divide-border">
-            {quarantined.map((file) => (
-              <div key={file.file_path} className="flex items-center gap-3 px-4 py-2.5">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-warning/30 bg-warning/10 text-warning">
-                  <Lock className="h-3.5 w-3.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-mono text-[11px] text-foreground" title={file.file_path}>
-                    {file.file_path}
-                  </p>
-                  <p className="text-[9px] text-muted-foreground">
-                    {t('dash.originalMode')}: {file.original_mode ?? '—'} ·{' '}
-                    {t('dash.currentMode')}: {file.current_mode ?? '—'}
-                    {!file.exists ? ` · ${t('audit.fileGone')}` : ''}
-                  </p>
-                </div>
+            {quarantined.map((file) => {
+              // Karantina dianggap dibobol bila izin saat ini bukan 000:
+              // ledger menyatakan berkas terkarantina, tetapi di disk
+              // berkas sudah bisa dibaca/dijalankan lagi (T-01, v1.6.0).
+              const breached =
+                file.current_mode != null &&
+                file.current_mode !== '0000' &&
+                file.current_mode !== '000';
+              return (
+                <div key={file.file_path} className="flex items-center gap-3 px-4 py-2.5">
+                  <div
+                    className={
+                      breached
+                        ? 'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-danger/30 bg-danger/10 text-danger'
+                        : 'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-warning/30 bg-warning/10 text-warning'
+                    }
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-mono text-[11px] text-foreground" title={file.file_path}>
+                      {file.file_path}
+                    </p>
+                    <p className="text-[9px] text-muted-foreground">
+                      {t('dash.originalMode')}: {file.original_mode ?? '—'} ·{' '}
+                      {t('dash.currentMode')}: {file.current_mode ?? '—'}
+                      {!file.exists ? ` · ${t('audit.fileGone')}` : ''}
+                      {breached ? (
+                        <>
+                          {' · '}
+                          <Badge tone="danger">{t('dash.quarantineBreached')}</Badge>
+                        </>
+                      ) : null}
+                    </p>
+                  </div>
                 {isAuditor ? (
                   <span className="hidden text-right text-[9px] text-muted-foreground sm:block">
                     {t('dash.auditorCannotRelease')}
@@ -879,8 +947,9 @@ export default function DashboardPage() {
                     {t('audit.releaseBtn')}
                   </Button>
                 )}
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         )}
       </Card>

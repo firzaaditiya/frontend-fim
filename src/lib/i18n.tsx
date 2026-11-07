@@ -68,7 +68,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'login.createAdmin': 'Buat akun admin',
     'login.firstSetup': 'Setup admin pertama',
     'login.backToSignIn': 'Kembali ke halaman masuk',
-    'login.heroBadge': 'Immutable Private Ledger',
+    'login.heroBadge': 'Tamper-Evident Private Ledger',
     'login.heroTitle': 'Perubahan file terlihat. Jejaknya tetap tercatat.',
     'login.heroSubtitle':
       'FIM-IPL memindai direktori WordPress secara berkala, mencatat perubahan berkas terhadap baseline, mengarantina berkas baru atau berubah, dan menyimpan jejaknya untuk diperiksa kembali.',
@@ -79,7 +79,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'login.featureQuarantine': 'Karantina otomatis',
     'login.featureQuarantineText':
       'Berkas baru atau berubah dilumpuhkan — chmod 000 di Linux, ReadOnly di Windows — dan tetap tersimpan sebagai bukti.',
-    'login.featureLedger': 'Immutable private ledger',
+    'login.featureLedger': 'Tamper-evident private ledger',
     'login.featureLedgerText':
       'Catatan anomali append-only di level aplikasi dan terikat hash-chain yang dapat diverifikasi.',
     'login.featureNotify': 'Notifikasi Telegram',
@@ -138,7 +138,10 @@ const DICT: Record<Lang, Record<string, string>> = {
     'dash.nextScan': 'Pemindaian berikutnya',
     'dash.nextScanSoon': 'Segera',
     'dash.lastCycle': 'Siklus terakhir',
-    'dash.lastCycleValue': '{{anomalies}} anomali, {{quarantined}} dikarantina',
+    'dash.lastCycleValue': '{{anomalies}} anomali, {{quarantined}} dikarantina, {{excluded}} dikecualikan',
+    'dash.lastVerified': 'Terakhir diverifikasi',
+    'dash.chainOk': 'rantai utuh',
+    'dash.chainBroken': 'RANTAI RUSAK',
     'dash.quarantinedNow': 'Berkas dikarantina saat ini',
     'dash.quarantinedNowDesc':
       'Berkas yang status terakhirnya masih dikarantina, beserta izin asli yang akan dipulihkan dan izin saat ini di disk.',
@@ -147,6 +150,7 @@ const DICT: Record<Lang, Record<string, string>> = {
       'Tidak ada berkas yang sedang dikarantina saat ini.',
     'dash.originalMode': 'Izin asli',
     'dash.currentMode': 'Izin saat ini',
+    'dash.quarantineBreached': 'Karantina dibatalkan',
     'dash.releaseSuccess': 'Karantina berhasil dilepas.',
     'dash.releaseSuccessMode': 'Karantina dilepas, izin dikembalikan ke {{mode}}.',
     'dash.releaseFailed': 'Gagal melepas karantina.',
@@ -162,7 +166,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'dash.chainIntact': 'Rantai ledger utuh',
     'dash.blockTampered': 'Block {{block}} termanipulasi',
     'dash.recentAnomalies': 'Anomali terbaru',
-    'dash.recentAnomaliesDesc': 'Block terakhir yang tercatat pada immutable ledger.',
+    'dash.recentAnomaliesDesc': 'Block terakhir yang tercatat pada tamper-evident ledger.',
     'dash.viewAll': 'Lihat semua',
     'dash.noAnomalies': 'Tidak ada anomali',
     'dash.noAnomaliesDesc':
@@ -177,7 +181,7 @@ const DICT: Record<Lang, Record<string, string>> = {
       '{{value}} anomali tercatat. Periksa Audit Trail untuk detail dan status karantina.',
     'dash.noAnomaliesMsg': 'Tidak ada anomali tercatat. Integritas file sesuai baseline.',
 
-    'audit.eyebrow': 'Immutable audit trail',
+    'audit.eyebrow': 'Tamper-evident audit trail',
     'audit.title': 'Audit Trail',
     'audit.description':
       'Setiap perubahan isi atau izin berkas yang terdeteksi pada siklus pemindaian tercatat sebagai block yang dapat diverifikasi dengan hash-chain SHA-256.',
@@ -187,9 +191,18 @@ const DICT: Record<Lang, Record<string, string>> = {
     'audit.filterModified': 'Modified',
     'audit.filterCreated': 'Created',
     'audit.filterModeChanged': 'Mode berubah',
+    'audit.filterQuarantineBreach': 'Karantina dibatalkan',
     'audit.filterDeleted': 'Deleted',
     'audit.filterUnreadable': 'Unreadable',
     'audit.filterReleased': 'Released',
+    'audit.filterBaselineInit': 'Baseline dibuat',
+    'audit.filterBaselineUpdate': 'Baseline diperbarui',
+    'audit.filterMonitoringStart': 'Monitoring dimulai',
+    'audit.filterMonitoringStop': 'Monitoring dihentikan',
+    'audit.filterMaintenanceOn': 'Maintenance aktif',
+    'audit.filterMaintenanceOff': 'Maintenance nonaktif',
+    'audit.filterSettingsChanged': 'Pengaturan diubah',
+    'audit.filterAuditorSet': 'Auditor diatur',
     'audit.searchPlaceholder': 'Cari path, block ID, atau aksi…',
     'audit.colBlock': 'Block',
     'audit.colTime': 'Waktu',
@@ -226,6 +239,8 @@ const DICT: Record<Lang, Record<string, string>> = {
     'audit.releaseDesc':
       'Izin file akan dikembalikan ke izin aslinya bila tercatat, atau 0644 bila tidak tercatat. Pastikan file sudah diperiksa sebelum dilepas.',
     'audit.releaseConfirm': 'Lepas karantina',
+    'audit.releaseReasonLabel': 'Alasan pelepasan (wajib)',
+    'audit.releaseReasonPlaceholder': 'Mis. berkas dipastikan aman setelah diperiksa',
     'audit.detailBlock': 'Detail block',
     'audit.file': 'Berkas',
     'audit.quarantineStatus': 'Status karantina',
@@ -239,6 +254,11 @@ const DICT: Record<Lang, Record<string, string>> = {
     'audit.newMode': 'Mode baru',
     'audit.prevBlock': 'Prev block',
     'audit.blockHash': 'Block hash',
+    'audit.hashVersion': 'Versi hash',
+    'audit.actor': 'Pelaku',
+    'audit.detail': 'Keterangan',
+    'audit.baselineDigest': 'Digest baseline',
+    'audit.baselineCount': 'Jumlah berkas baseline',
     'audit.integrityChain': 'Rantai integritas',
     'audit.integrityChainDesc':
       'Block ini terikat ke block sebelumnya melalui hash. Perubahan pada block ini membuat verifikasi rantai gagal, kecuali seluruh rantai ditulis ulang — karena itu bandingkan dengan salinan ekspor di luar server.',
@@ -284,6 +304,11 @@ const DICT: Record<Lang, Record<string, string>> = {
       'Direktori web root WordPress yang dipantau. Satu path per baris.',
     'settings.watchPathsHint':
       'Contoh produksi: /var/www/html · contoh pengembangan: C:/laragon/www/TPQAlfawwaz',
+    'settings.excludeGlobsTitle': 'Pola pengecualian (exclude_globs)',
+    'settings.excludeGlobsDesc':
+      'Path yang cocok tidak dipantau dan tidak dikarantina — tetapi tetap masuk baseline dan jumlahnya tampil di dasbor.',
+    'settings.excludeGlobsHint':
+      'Satu pola per baris. ** cocok dengan subdirektori apa pun. Berkas non-kode di wp-content/uploads selalu dikecualikan; berkas kode (.php, .htaccess) di sana tetap dipantau.',
     'settings.scanParamsTitle': 'Parameter pemindaian',
     'settings.scanParamsDesc':
       'Polling deterministik dengan worker pool; tanpa fsnotify/inotify.',
@@ -302,6 +327,8 @@ const DICT: Record<Lang, Record<string, string>> = {
     'settings.notConfigured': 'Not configured',
     'settings.botToken': 'Bot token',
     'settings.botTokenStored': 'Token sudah tersimpan. Isi hanya jika ingin mengganti.',
+    'settings.telegramEnvNote':
+      'Token dan chat ID diatur lewat environment (fim.env) dan tidak dapat diubah di sini. Untuk mengubahnya, ubah fim.env di server lalu restart daemon.',
     'settings.botTokenHint': 'Dapatkan token dari @BotFather.',
     'settings.chatId': 'Chat ID',
     'settings.sendTest': 'Kirim pesan uji',
@@ -374,6 +401,8 @@ const DICT: Record<Lang, Record<string, string>> = {
     'settings.confirmDisable': 'Nonaktifkan',
     'settings.confirmInitialize': 'Inisialisasi',
     'settings.confirmUpdate': 'Perbarui baseline',
+    'settings.baselineReasonLabel': 'Alasan rebuild baseline (wajib)',
+    'settings.baselineReasonPlaceholder': 'Mis. selesai update plugin WordPress',
     'settings.settingsSaved': 'Konfigurasi berhasil disimpan.',
     'settings.settingsLoadFailed': 'Gagal memuat konfigurasi.',
     'settings.settingsSaveFailed': 'Gagal menyimpan konfigurasi.',
@@ -508,7 +537,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'login.createAdmin': 'Create admin account',
     'login.firstSetup': 'First admin setup',
     'login.backToSignIn': 'Back to sign in',
-    'login.heroBadge': 'Immutable Private Ledger',
+    'login.heroBadge': 'Tamper-Evident Private Ledger',
     'login.heroTitle': 'See the change. Keep the evidence.',
     'login.heroSubtitle':
       'FIM-IPL scans WordPress directories on a schedule, records file changes against the baseline, quarantines new or changed files, and keeps the evidence for review.',
@@ -518,7 +547,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'login.featureQuarantine': 'Automatic quarantine',
     'login.featureQuarantineText':
       'New or changed files are disabled — chmod 000 on Linux, ReadOnly on Windows — while preserved as evidence.',
-    'login.featureLedger': 'Immutable private ledger',
+    'login.featureLedger': 'Tamper-evident private ledger',
     'login.featureLedgerText': 'Append-only anomaly records at the application level, bound to a verifiable hash-chain.',
     'login.featureNotify': 'Telegram notifications',
     'login.featureNotifyText': 'Telegram alerts, including when a file cannot be disabled.',
@@ -574,7 +603,10 @@ const DICT: Record<Lang, Record<string, string>> = {
     'dash.nextScan': 'Next scan',
     'dash.nextScanSoon': 'Imminent',
     'dash.lastCycle': 'Last cycle',
-    'dash.lastCycleValue': '{{anomalies}} anomalies, {{quarantined}} quarantined',
+    'dash.lastCycleValue': '{{anomalies}} anomalies, {{quarantined}} quarantined, {{excluded}} excluded',
+    'dash.lastVerified': 'Last verified',
+    'dash.chainOk': 'chain intact',
+    'dash.chainBroken': 'CHAIN BROKEN',
     'dash.quarantinedNow': 'Currently quarantined files',
     'dash.quarantinedNowDesc':
       'Files whose latest status is still quarantined, with the original mode to restore and the current on-disk mode.',
@@ -583,6 +615,7 @@ const DICT: Record<Lang, Record<string, string>> = {
       'No files are currently quarantined.',
     'dash.originalMode': 'Original mode',
     'dash.currentMode': 'Current mode',
+    'dash.quarantineBreached': 'Quarantine breached',
     'dash.releaseSuccess': 'Quarantine released.',
     'dash.releaseSuccessMode': 'Quarantine released, permission restored to {{mode}}.',
     'dash.releaseFailed': 'Failed to release quarantine.',
@@ -598,7 +631,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'dash.chainIntact': 'Ledger chain intact',
     'dash.blockTampered': 'Block {{block}} tampered',
     'dash.recentAnomalies': 'Recent anomalies',
-    'dash.recentAnomaliesDesc': 'Latest blocks recorded in the immutable ledger.',
+    'dash.recentAnomaliesDesc': 'Latest blocks recorded in the tamper-evident ledger.',
     'dash.viewAll': 'View all',
     'dash.noAnomalies': 'No anomalies',
     'dash.noAnomaliesDesc':
@@ -613,7 +646,7 @@ const DICT: Record<Lang, Record<string, string>> = {
       '{{value}} anomalies recorded. Check the Audit Trail for details and quarantine status.',
     'dash.noAnomaliesMsg': 'No anomalies recorded. File integrity matches the baseline.',
 
-    'audit.eyebrow': 'Immutable audit trail',
+    'audit.eyebrow': 'Tamper-evident audit trail',
     'audit.title': 'Audit Trail',
     'audit.description':
       'Every content or permission change detected at a scan cycle is recorded in a block that can be checked with a SHA-256 hash-chain.',
@@ -623,9 +656,18 @@ const DICT: Record<Lang, Record<string, string>> = {
     'audit.filterModified': 'Modified',
     'audit.filterCreated': 'Created',
     'audit.filterModeChanged': 'Mode changed',
+    'audit.filterQuarantineBreach': 'Quarantine breached',
     'audit.filterDeleted': 'Deleted',
     'audit.filterUnreadable': 'Unreadable',
     'audit.filterReleased': 'Released',
+    'audit.filterBaselineInit': 'Baseline init',
+    'audit.filterBaselineUpdate': 'Baseline updated',
+    'audit.filterMonitoringStart': 'Monitoring started',
+    'audit.filterMonitoringStop': 'Monitoring stopped',
+    'audit.filterMaintenanceOn': 'Maintenance on',
+    'audit.filterMaintenanceOff': 'Maintenance off',
+    'audit.filterSettingsChanged': 'Settings changed',
+    'audit.filterAuditorSet': 'Auditor set',
     'audit.searchPlaceholder': 'Search path, block ID, or action…',
     'audit.colBlock': 'Block',
     'audit.colTime': 'Time',
@@ -662,6 +704,8 @@ const DICT: Record<Lang, Record<string, string>> = {
     'audit.releaseDesc':
       'File permission will be restored to its recorded original mode, or 0644 if none was recorded. Make sure the file has been reviewed before releasing it.',
     'audit.releaseConfirm': 'Release quarantine',
+    'audit.releaseReasonLabel': 'Release reason (required)',
+    'audit.releaseReasonPlaceholder': 'E.g. file verified safe after inspection',
     'audit.detailBlock': 'Block detail',
     'audit.file': 'File',
     'audit.quarantineStatus': 'Quarantine status',
@@ -675,6 +719,11 @@ const DICT: Record<Lang, Record<string, string>> = {
     'audit.newMode': 'New mode',
     'audit.prevBlock': 'Prev block',
     'audit.blockHash': 'Block hash',
+    'audit.hashVersion': 'Hash version',
+    'audit.actor': 'Actor',
+    'audit.detail': 'Detail',
+    'audit.baselineDigest': 'Baseline digest',
+    'audit.baselineCount': 'Baseline file count',
     'audit.integrityChain': 'Integrity chain',
     'audit.integrityChainDesc':
       'This block is bound to the previous block through its hash. Changing it breaks chain verification, unless the whole chain is rewritten — which is why you should compare against an exported copy kept off the server.',
@@ -718,6 +767,11 @@ const DICT: Record<Lang, Record<string, string>> = {
     'settings.watchPathsDesc': 'WordPress web root directories to monitor. One path per line.',
     'settings.watchPathsHint':
       'Production example: /var/www/html · development example: C:/laragon/www/TPQAlfawwaz',
+    'settings.excludeGlobsTitle': 'Exclusion patterns (exclude_globs)',
+    'settings.excludeGlobsDesc':
+      'Matching paths are not monitored or quarantined — but they stay in the baseline and their count shows on the dashboard.',
+    'settings.excludeGlobsHint':
+      'One pattern per line. ** matches any subdirectory. Non-code files under wp-content/uploads are always excluded; code-like files (.php, .htaccess) there are still monitored.',
     'settings.scanParamsTitle': 'Scan parameters',
     'settings.scanParamsDesc': 'Deterministic polling with a worker pool; no fsnotify/inotify.',
     'settings.intervalLabel': 'Scan interval (seconds)',
@@ -734,6 +788,8 @@ const DICT: Record<Lang, Record<string, string>> = {
     'settings.notConfigured': 'Not configured',
     'settings.botToken': 'Bot token',
     'settings.botTokenStored': 'Token is already stored. Fill only to replace it.',
+    'settings.telegramEnvNote':
+      'Token and chat ID are managed via environment (fim.env) and cannot be changed here. To change them, edit fim.env on the server and restart the daemon.',
     'settings.botTokenHint': 'Get a token from @BotFather.',
     'settings.chatId': 'Chat ID',
     'settings.sendTest': 'Send test message',
@@ -805,6 +861,8 @@ const DICT: Record<Lang, Record<string, string>> = {
     'settings.confirmDisable': 'Disable',
     'settings.confirmInitialize': 'Initialize',
     'settings.confirmUpdate': 'Update baseline',
+    'settings.baselineReasonLabel': 'Baseline rebuild reason (required)',
+    'settings.baselineReasonPlaceholder': 'E.g. finished updating WordPress plugins',
     'settings.settingsSaved': 'Configuration saved.',
     'settings.settingsLoadFailed': 'Failed to load configuration.',
     'settings.settingsSaveFailed': 'Failed to save configuration.',

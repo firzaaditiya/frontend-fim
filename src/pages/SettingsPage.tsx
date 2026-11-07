@@ -51,10 +51,15 @@ import {
 
 interface SettingsData {
   watch_paths: string[];
+  exclude_globs: string[];
   scan_interval_sec: number;
   worker_count: number;
   telegram_chat_id: string;
   telegram_configured: boolean;
+  // Sumber kredensial Telegram (T-07): true bila dari environment
+  // (fim.env) — kolom terkait dinonaktifkan di UI.
+  telegram_token_from_env: boolean;
+  telegram_chat_id_from_env: boolean;
   backup_webhook_url: string;
   is_monitoring: boolean;
   maintenance_mode: boolean;
@@ -72,6 +77,9 @@ interface ConfirmState {
   description: string;
   confirmLabel: string;
   tone: 'warning' | 'danger' | 'accent';
+  // Bila diisi, dialog meminta alasan wajib (T-03, v1.6.0).
+  reasonLabel?: string;
+  reasonPlaceholder?: string;
 }
 
 const TABS: Array<{ value: Tab; labelKey: string; icon: ReactNode }> = [
@@ -97,6 +105,7 @@ export default function SettingsPage() {
   const toastTimer = useRef<number | undefined>(undefined);
 
   const [watchPaths, setWatchPaths] = useState('');
+  const [excludeGlobs, setExcludeGlobs] = useState('');
   const [scanInterval, setScanInterval] = useState(300);
   const [workerCount, setWorkerCount] = useState(4);
   const [telegramToken, setTelegramToken] = useState('');
@@ -120,6 +129,7 @@ export default function SettingsPage() {
       const data = res.data as SettingsData;
       setSettings(data);
       setWatchPaths(data.watch_paths.join('\n'));
+      setExcludeGlobs((data.exclude_globs ?? []).join('\n'));
       setScanInterval(data.scan_interval_sec);
       setWorkerCount(data.worker_count);
       setTelegramChatID(data.telegram_chat_id || '');
@@ -162,17 +172,29 @@ export default function SettingsPage() {
 
     const interval = scanInterval;
     const workers = workerCount;
+    const globs = excludeGlobs
+      .split('\n')
+      .map((glob) => glob.trim())
+      .filter(Boolean);
 
     setSaving(true);
     try {
+      // Kredensial Telegram yang berasal dari environment TIDAK dikirim
+      // (T-07): backend menolak perubahan atasnya, dan mengirimnya akan
+      // menggagalkan penyimpanan pengaturan lain (interval, worker).
       await updateSettings({
         watch_paths: paths,
+        exclude_globs: globs,
         scan_interval_sec: interval,
         worker_count: workers,
-        telegram_token: telegramToken || undefined,
+        ...(settings?.telegram_token_from_env
+          ? {}
+          : { telegram_token: telegramToken || undefined }),
         // telegram_chat_id SELALU dikirim: string kosong berarti "hapus
         // chat ID" (backend v1.5.0 memakai pointer, seperti webhook).
-        telegram_chat_id: telegramChatID,
+        ...(settings?.telegram_chat_id_from_env
+          ? {}
+          : { telegram_chat_id: telegramChatID }),
         backup_webhook_url: webhookURL,
       });
       setTelegramToken('');
@@ -282,10 +304,12 @@ export default function SettingsPage() {
       description: t('settings.confirmUpdateDesc'),
       confirmLabel: t('settings.confirmUpdate'),
       tone: 'warning',
+      reasonLabel: t('settings.baselineReasonLabel'),
+      reasonPlaceholder: t('settings.baselineReasonPlaceholder'),
     });
   };
 
-  const executeConfirm = async () => {
+  const executeConfirm = async (reason?: string) => {
     if (!confirm) return;
     const current = confirm;
 
@@ -311,7 +335,7 @@ export default function SettingsPage() {
       // jumlahnya agar operator tahu apa yang harus dilepas dulu.
       setBusy('update-baseline');
       try {
-        await updateBaseline();
+        await updateBaseline(reason ?? '');
         showToast('success', t('settings.baselineUpdated'));
         await fetchSettings();
       } catch (err) {
@@ -519,6 +543,24 @@ export default function SettingsPage() {
           </Card>
 
           <Card
+            title={t('settings.excludeGlobsTitle')}
+            description={t('settings.excludeGlobsDesc')}
+            icon={<FolderOpen className="h-4 w-4" />}
+          >
+            <Field hint={t('settings.excludeGlobsHint')}>
+              <textarea
+                value={excludeGlobs}
+                onChange={(event) => setExcludeGlobs(event.target.value)}
+                disabled={isAuditor}
+                rows={3}
+                spellCheck={false}
+                className={`${INPUT_CLASS} resize-y font-mono leading-relaxed`}
+                placeholder={'wp-content/cache/**\nwp-content/upgrade/**'}
+              />
+            </Field>
+          </Card>
+
+          <Card
             title={t('settings.scanParamsTitle')}
             description={t('settings.scanParamsDesc')}
             icon={<SlidersHorizontal className="h-4 w-4" />}
@@ -587,6 +629,11 @@ export default function SettingsPage() {
             }
           >
             <div className="space-y-4">
+              {(settings?.telegram_token_from_env || settings?.telegram_chat_id_from_env) && (
+                <div className="rounded-lg border border-border bg-background/40 p-2.5 text-[10px] leading-relaxed text-muted-foreground">
+                  {t('settings.telegramEnvNote')}
+                </div>
+              )}
               <Field
                 label={t('settings.botToken')}
                 htmlFor="tg-token"
@@ -599,7 +646,7 @@ export default function SettingsPage() {
                 <input
                   id="tg-token"
                   type="password"
-                  disabled={isAuditor}
+                  disabled={isAuditor || settings?.telegram_token_from_env}
                   value={telegramToken}
                   onChange={(event) => setTelegramToken(event.target.value)}
                   className={INPUT_CLASS}
@@ -615,7 +662,7 @@ export default function SettingsPage() {
                 <input
                   id="tg-chat"
                   type="text"
-                  disabled={isAuditor}
+                  disabled={isAuditor || settings?.telegram_chat_id_from_env}
                   value={telegramChatID}
                   onChange={(event) => setTelegramChatID(event.target.value)}
                   className={INPUT_CLASS}
@@ -832,6 +879,8 @@ export default function SettingsPage() {
         confirmLabel={confirm?.confirmLabel}
         tone={confirm?.tone ?? 'warning'}
         busy={busy === confirm?.key}
+        reasonLabel={confirm?.reasonLabel}
+        reasonPlaceholder={confirm?.reasonPlaceholder}
         onConfirm={executeConfirm}
         onClose={() => !busy && setConfirm(null)}
       />

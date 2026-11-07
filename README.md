@@ -126,9 +126,13 @@ HTTPS ditangani Cloudflare di depan Nginx. `dist/` tidak di-commit
   floor agar 3900/3901 tampil 99%, bukan 100%. Bila backend tidak
   terjangkau, angka tampil sebagai "—", bukan 0.
 - **Audit Trail:** pencarian, filter aksi (termasuk `MODE_CHANGED` sejak
-  v1.5.0), pagination, detail block (dengan mode lama/baru pada block
-  `MODE_CHANGED`), export, verifikasi chain, dan release karantina yang
-  tercatat. Verifikasi yang gagal dijalankan (backend tidak terjangkau)
+  v1.5.0 dan `QUARANTINE_BREACH` sejak v1.6.0, serta delapan aksi
+  administratif sejak v1.6.0 — `BASELINE_INIT`, `BASELINE_UPDATE`,
+  `MONITORING_START`, `MONITORING_STOP`, `MAINTENANCE_ON`,
+  `MAINTENANCE_OFF`, `SETTINGS_CHANGED`, `AUDITOR_SET`), pagination,
+  detail block (dengan mode lama/baru pada block `MODE_CHANGED` dan
+  pelaku + keterangan pada blok administratif), export, verifikasi chain,
+  dan release karantina yang tercatat. Verifikasi yang gagal dijalankan (backend tidak terjangkau)
   ditampilkan terpisah sebagai "Verifikasi gagal dijalankan" — bukan
   sebagai rantai rusak.
 - **Settings:** monitoring, maintenance, baseline, Telegram, backup, dan akun
@@ -287,6 +291,28 @@ sudah terpakai membuat dev gagal start, bukan pindah port diam-diam.
   dengan pesan (bukan dijepit diam-diam), `telegram_chat_id` dapat
   dikosongkan (backend kini memakai pointer), dan rebuild baseline yang
   ditolak 409 menampilkan jumlah berkas yang masih dikarantina.
+- Audit Trail mendapat filter `QUARANTINE_BREACH` (nada merah) dan panel
+  "Berkas dikarantina saat ini" menandai MERAH berkas yang `current_mode`-
+  nya bukan 000 — ledger menyatakan terkarantina, tetapi di disk berkas
+  sudah bisa dibaca/dijalankan lagi (v1.6.0, T-01).
+- Dialog pelepasan karantina (Audit Trail dan Dashboard) dan dialog
+  rebuild baseline (Settings) kini meminta alasan wajib 1–500 karakter
+  yang tercatat di ledger (v1.6.0, T-03); tombol konfirmasi nonaktif
+  selama kolom alasan kosong. Detail block menampilkan pelaku dan
+  keterangan pada blok administratif, serta versi hash (v1/v2) tiap blok.
+- Detail block menampilkan digest dan jumlah berkas baseline pada blok
+  `BASELINE_INIT`/`BASELINE_UPDATE` (v1.6.0, T-04).
+- Tab Pemindaian di Settings kini punya kolom pola pengecualian
+  (`exclude_globs`, satu pola per baris; v1.6.0, T-05); baris "Siklus
+  terakhir" di Dashboard menampilkan jumlah berkas yang dikecualikan
+  pada siklus itu.
+- Kartu Status Sistem menampilkan "Terakhir diverifikasi" (v1.6.0,
+  T-06): waktu verifikasi terjadwal terakhir, status rantai, dan head
+  block — dibaca dari `GET /dashboard/status`.
+- Bila token/chat ID Telegram berasal dari environment (fim.env), kolom
+  Telegram di Settings dinonaktifkan dengan catatan penjelasan (v1.6.0,
+  T-07); penyimpanan pengaturan lain tetap berjalan (field Telegram
+  tidak dikirim).
 - Aksesibilitas: toast error memakai `role="alert"`, ConfirmDialog punya
   focus trap, tombol filter Audit Trail memakai `aria-pressed`, banner
   error memakai `role="alert"`.
