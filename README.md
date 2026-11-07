@@ -1,6 +1,6 @@
 # FIM-IPL Frontend
 
-**Versi: 1.5.0** (sama dengan rilis backend; `package.json`).
+**Versi: 1.6.0** (sama dengan rilis backend; `package.json`).
 
 Dashboard React + TypeScript + Vite untuk mengoperasikan FIM-IPL Backend.
 Repository ini mandiri: frontend dapat di-clone dan dijalankan tanpa file
@@ -263,6 +263,22 @@ allowlist, backend fail-closed: hanya same-origin yang lolos, dan
 `FIM_API_PORT` di `.env` harus sama dengan port backend (`8080` di
 produksi). Dev server memakai `strictPort: true`, jadi port 3000 yang
 sudah terpakai membuat dev gagal start, bukan pindah port diam-diam.
+
+## Perubahan v1.6.0
+
+- Audit Trail dan Dashboard mendapat filter `QUARANTINE_BREACH` dengan
+  nada merah; panel berkas dikarantina menandai MERAH bila izin berkas
+  saat ini bukan 000.
+- BlockDrawer menampilkan versi hash blok (v1/v2/v3), pelaku dan
+  keterangan aksi admin, serta digest dan jumlah berkas baseline pada
+  blok baseline.
+- Pelepasan karantina dan baseline/update kini memakai dialog alasan
+  wajib; Audit Trail mendapat filter delapan aksi admin.
+- Settings mendapat kolom `exclude_globs`; Dashboard menampilkan jumlah
+  berkas dikecualikan dan baris "Terakhir diverifikasi".
+- Input Telegram yang bersumber dari environment dinonaktifkan beserta
+  catatannya; perubahan Telegram lewat API ditolak bila bersumber env.
+- `package.json` disamakan ke 1.6.0.
 
 ## Perubahan v1.5.0
 
