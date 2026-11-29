@@ -16,7 +16,7 @@ import {
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { useRealtime, useRealtimeEvent } from '../lib/realtime';
-import { getHealth, getStatus } from '../lib/api';
+import { getStatus } from '../lib/api';
 import { Badge } from './ui';
 
 interface SystemStatus {
@@ -38,25 +38,7 @@ export default function Layout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [status, setStatus] = useState<SystemStatus | null>(null);
-  // Versi diambil sekali dari backend (/api/v1/healthz, publik), bukan
-  // hardcode: sidebar/footer pernah menampilkan v1.0.0 saat aplikasi
-  // sudah v1.4.0. null = belum diketahui, bukan versi lama.
-  const [appVersion, setAppVersion] = useState<string | null>(null);
   const { connected } = useRealtime();
-
-  useEffect(() => {
-    let cancelled = false;
-    getHealth()
-      .then((res) => {
-        if (!cancelled && res.data?.version) setAppVersion(res.data.version);
-      })
-      .catch(() => {
-        // Versi tidak tampil bila backend tidak terjangkau; navigasi tetap jalan.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Status dari event realtime (langsung), dengan polling sebagai fallback.
   useRealtimeEvent((event) => {
@@ -245,12 +227,6 @@ export default function Layout() {
                     : t('nav.normal')}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">{t('nav.version')}</span>
-              <span className="text-muted-foreground">
-                {appVersion ? `v${appVersion}` : '—'}
-              </span>
-            </div>
           </div>
 
           <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
@@ -360,7 +336,7 @@ export default function Layout() {
 
         <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 border-t border-border px-4 py-4 text-[10px] text-muted-foreground/70 sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <span>
-            FIM {appVersion ? `v${appVersion}` : '—'} · Tamper-Evident Private Ledger · SHA-256
+            FIM · SHA-256 · Hash-chain ledger
           </span>
           <span>{t('app.tagline')}</span>
         </footer>

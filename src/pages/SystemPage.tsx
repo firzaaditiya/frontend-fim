@@ -136,7 +136,6 @@ export default function SystemPage() {
         <Card
           title={t('system.appInfo')}
           icon={<ShieldCheck className="h-4 w-4" />}
-          actions={<Badge tone="accent">{info ? `v${info.version}` : '—'}</Badge>}
         >
           <p className="text-lg font-semibold tracking-tight text-foreground">FIM</p>
           <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">

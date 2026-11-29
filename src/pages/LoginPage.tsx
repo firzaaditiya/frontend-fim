@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -15,7 +15,7 @@ import {
   Radio,
   ShieldCheck,
 } from 'lucide-react';
-import { getHealth, login as apiLogin, setupPassword } from '../lib/api';
+import { login as apiLogin, setupPassword } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { apiErrorInfo } from '../lib/errors';
@@ -32,28 +32,11 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
-  // Versi diambil dari backend (/api/v1/healthz, publik), bukan hardcode:
-  // footer login pernah menampilkan v1.1.0 saat aplikasi sudah v1.3.0.
-  const [appVersion, setAppVersion] = useState('');
   const navigate = useNavigate();
   const { login, sessionExpired } = useAuth();
   const { t, lang, toggleLang } = useI18n();
   // Notice sesi berakhir ditampilkan sampai pengguna mencoba masuk lagi.
   const [showExpired, setShowExpired] = useState(sessionExpired);
-
-  useEffect(() => {
-    let cancelled = false;
-    getHealth()
-      .then((res) => {
-        if (!cancelled && res.data?.version) setAppVersion(res.data.version);
-      })
-      .catch(() => {
-        // Versi tidak tampil bila backend tidak terjangkau; login tetap jalan.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const features = [
     {
@@ -205,12 +188,6 @@ export default function LoginPage() {
 
         <div className="relative flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-[10px] text-muted-foreground">
           <span>{t('login.footerEnv')}</span>
-          {appVersion && (
-            <>
-              <span className="text-muted-foreground/40">·</span>
-              <span>v{appVersion}</span>
-            </>
-          )}
         </div>
       </section>
 
@@ -393,10 +370,10 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Versi di bawah kartu login, khusus layar kecil: footer versi
-              ada di panel hero yang disembunyikan di bawah lg (L2). */}
+          {/* Keterangan lingkungan untuk layar kecil: panel hero
+              disembunyikan di bawah lg. */}
           <p className="mt-4 text-center text-[10px] text-muted-foreground lg:hidden">
-            {appVersion ? `FIM v${appVersion}` : 'FIM'}
+            {t('login.footerEnv')}
           </p>
         </div>
       </section>
