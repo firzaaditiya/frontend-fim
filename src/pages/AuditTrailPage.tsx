@@ -228,7 +228,7 @@ export default function AuditTrailPage() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `fim-ipl-ledger-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+      anchor.download = `fim-ledger-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
       document.body.appendChild(anchor);
       anchor.click();
       document.body.removeChild(anchor);

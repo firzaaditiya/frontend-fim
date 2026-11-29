@@ -151,7 +151,7 @@ export default function LoginPage() {
               <ShieldCheck className="h-5 w-5 text-accent" />
             </div>
             <div>
-              <p className="text-sm font-semibold tracking-tight text-foreground">FIM-IPL</p>
+              <p className="text-sm font-semibold tracking-tight text-foreground">FIM</p>
               <p className="text-[9px] uppercase tracking-[0.24em] text-muted-foreground">
                 {t('app.tagline')}
               </p>
@@ -215,7 +215,7 @@ export default function LoginPage() {
                 <ShieldCheck className="h-5 w-5 text-accent" />
               </div>
               <div>
-                <p className="text-sm font-semibold tracking-tight text-foreground">FIM-IPL</p>
+                <p className="text-sm font-semibold tracking-tight text-foreground">FIM</p>
                 <p className="text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
                   {t('app.tagline')}
                 </p>
@@ -371,7 +371,7 @@ export default function LoginPage() {
           {/* Versi di bawah kartu login, khusus layar kecil: footer versi
               ada di panel hero yang disembunyikan di bawah lg (L2). */}
           <p className="mt-4 text-center text-[10px] text-muted-foreground lg:hidden">
-            {appVersion ? `FIM-IPL v${appVersion}` : 'FIM-IPL'}
+            {appVersion ? `FIM v${appVersion}` : 'FIM'}
           </p>
         </div>
       </section>

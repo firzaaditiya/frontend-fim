@@ -71,7 +71,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'login.heroBadge': 'Tamper-Evident Private Ledger',
     'login.heroTitle': 'Perubahan file terlihat. Jejaknya tetap tercatat.',
     'login.heroSubtitle':
-      'FIM-IPL memindai direktori WordPress secara berkala, mencatat perubahan berkas terhadap baseline, mengarantina berkas baru atau berubah, dan menyimpan jejaknya untuk diperiksa kembali.',
+      'FIM memindai direktori WordPress secara berkala, mencatat perubahan berkas terhadap baseline, mengarantina berkas baru atau berubah, dan menyimpan jejaknya untuk diperiksa kembali.',
     'login.footerEnv': 'Linux / Windows · WordPress',
     'login.featureDetect': 'Deteksi integritas SHA-256',
     'login.featureDetectText':
@@ -101,7 +101,7 @@ const DICT: Record<Lang, Record<string, string>> = {
       'Lihat kondisi file, status agent, dan riwayat kejadian pada server WordPress.',
     'dash.verifyLedger': 'Verifikasi ledger',
     'dash.loadError':
-      'Tidak dapat memuat ringkasan sistem. Periksa koneksi ke backend FIM-IPL.',
+      'Tidak dapat memuat ringkasan sistem. Periksa koneksi ke backend FIM.',
     'dash.noBaseline':
       'Baseline belum diinisialisasi. Inisialisasi baseline sebelum memulai monitoring.',
     'dash.openSettings': 'Buka Pengaturan',
@@ -269,7 +269,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'settings.eyebrow': 'Administration',
     'settings.title': 'Pengaturan',
     'settings.description':
-      'Kelola pemantauan, baseline, notifikasi, dan kontrol akses FIM-IPL.',
+      'Kelola pemantauan, baseline, notifikasi, dan kontrol akses FIM.',
     'settings.saveChanges': 'Simpan perubahan',
     'settings.auditorBanner':
       'Anda masuk sebagai Auditor (read-only). Seluruh field dan aksi mutasi dinonaktifkan; backend juga menolak POST mutasi dengan 403 (kecuali logout).',
@@ -540,7 +540,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'login.heroBadge': 'Tamper-Evident Private Ledger',
     'login.heroTitle': 'See the change. Keep the evidence.',
     'login.heroSubtitle':
-      'FIM-IPL scans WordPress directories on a schedule, records file changes against the baseline, quarantines new or changed files, and keeps the evidence for review.',
+      'FIM scans WordPress directories on a schedule, records file changes against the baseline, quarantines new or changed files, and keeps the evidence for review.',
     'login.footerEnv': 'Linux / Windows · WordPress',
     'login.featureDetect': 'SHA-256 integrity detection',
     'login.featureDetectText': 'Readable files are compared against the baseline using SHA-256 hashes and file mode, without relying on timestamps.',
@@ -566,7 +566,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     'dash.description':
       'File state, agent status, and recorded events from the WordPress server.',
     'dash.verifyLedger': 'Verify ledger',
-    'dash.loadError': 'Unable to load the system summary. Check the connection to the FIM-IPL backend.',
+    'dash.loadError': 'Unable to load the system summary. Check the connection to the FIM backend.',
     'dash.noBaseline':
       'No baseline yet. Initialize the baseline before starting monitoring.',
     'dash.openSettings': 'Open Settings',
@@ -733,7 +733,7 @@ const DICT: Record<Lang, Record<string, string>> = {
 
     'settings.eyebrow': 'Administration',
     'settings.title': 'Settings',
-    'settings.description': 'Manage monitoring, baseline, notifications, and FIM-IPL access.',
+    'settings.description': 'Manage monitoring, baseline, notifications, and FIM access.',
     'settings.saveChanges': 'Save changes',
     'settings.auditorBanner':
       'You are signed in as Auditor (read-only). All fields and mutation actions are disabled; the backend also rejects mutation POSTs with 403 (except logout).',

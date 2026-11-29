@@ -63,7 +63,7 @@ export default function SystemPage() {
   const handleCopy = async () => {
     if (!info) return;
     const text = [
-      `FIM-IPL v${info.version}`,
+      `FIM v${info.version}`,
       `OS: ${osLabel(info.os)} (${info.arch})`,
       `Go: ${info.go_version}`,
       `Uptime: ${formatDuration(info.uptime_sec, lang)}`,
@@ -132,7 +132,7 @@ export default function SystemPage() {
           icon={<ShieldCheck className="h-4 w-4" />}
           actions={<Badge tone="accent">{info ? `v${info.version}` : '—'}</Badge>}
         >
-          <p className="text-lg font-semibold tracking-tight text-foreground">FIM-IPL</p>
+          <p className="text-lg font-semibold tracking-tight text-foreground">FIM</p>
           <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
             {t('app.tagline')}
           </p>

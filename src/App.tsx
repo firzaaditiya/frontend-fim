@@ -50,7 +50,7 @@ function AppRoutes() {
 
   useEffect(() => {
     const key = PAGE_TITLE_KEYS[location.pathname] ?? 'app.tagline';
-    document.title = `${t(key)} · FIM-IPL`;
+    document.title = `${t(key)} · FIM`;
   }, [location.pathname, t]);
 
   return (

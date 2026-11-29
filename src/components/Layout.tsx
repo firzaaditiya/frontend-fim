@@ -166,7 +166,7 @@ export default function Layout() {
               <ShieldCheck className="h-4 w-4 text-accent" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold tracking-tight text-foreground">FIM-IPL</p>
+              <p className="text-sm font-semibold tracking-tight text-foreground">FIM</p>
               <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
                 {t('app.tagline')}
               </p>
@@ -283,13 +283,13 @@ export default function Layout() {
               <Menu className="h-5 w-5" />
             </button>
             <div className="hidden items-center gap-2 text-[11px] text-muted-foreground md:flex">
-              <span>FIM-IPL</span>
+              <span>FIM</span>
               <span className="text-muted-foreground/40">/</span>
               <span className="text-foreground">{pageLabel}</span>
             </div>
             <div className="flex items-center gap-2 md:hidden">
               <ShieldCheck className="h-4 w-4 text-accent" />
-              <span className="text-xs font-semibold tracking-tight">FIM-IPL</span>
+              <span className="text-xs font-semibold tracking-tight">FIM</span>
             </div>
           </div>
 
@@ -360,7 +360,7 @@ export default function Layout() {
 
         <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 border-t border-border px-4 py-4 text-[10px] text-muted-foreground/70 sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <span>
-            FIM-IPL {appVersion ? `v${appVersion}` : '—'} · Tamper-Evident Private Ledger · SHA-256
+            FIM {appVersion ? `v${appVersion}` : '—'} · Tamper-Evident Private Ledger · SHA-256
           </span>
           <span>{t('app.tagline')}</span>
         </footer>
