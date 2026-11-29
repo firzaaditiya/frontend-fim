@@ -27,26 +27,34 @@ Rentang di `package.json` dimulai dari versi yang terkunci di
 
 ## Pengembangan
 
-Butuh backend FIM yang berjalan (lihat README backend; untuk HTTP lokal
-jalankan backend dengan `FIM_COOKIE_SECURE=0`).
+1. Jalankan backend lokal dari repository backend — satu perintah, semua
+   data di `.run/`:
 
-```bash
-npm ci
-cp .env.example .env          # FIM_API_PORT=8080
-npm run dev
-```
+   ```bash
+   scripts/dev.sh                                            # Linux/macOS
+   powershell -ExecutionPolicy Bypass -File scripts\dev.ps1  # Windows
+   ```
 
-Windows PowerShell:
+2. Jalankan dasbor:
 
-```powershell
-npm.cmd ci
-Copy-Item .env.example .env
-npm.cmd run dev
-```
+   ```bash
+   npm ci
+   cp .env.example .env          # FIM_API_PORT=8080
+   npm run dev
+   ```
 
-Dasbor terbuka di `http://localhost:3000`. Vite mem-proxy `/api` ke
-`http://127.0.0.1:<FIM_API_PORT>`. `strictPort` aktif: bila port 3000
-terpakai, dev server gagal start alih-alih pindah port.
+   Windows PowerShell: `npm.cmd ci`, `Copy-Item .env.example .env`,
+   `npm.cmd run dev`.
+
+3. Buka `http://localhost:3000`, pilih **Setup admin pertama**, masuk,
+   lalu di Settings jalankan **Inisialisasi baseline** dan **Mulai
+   monitoring**.
+
+Vite mem-proxy `/api` ke `http://127.0.0.1:<FIM_API_PORT>` dan meneruskan
+header `Host` asli (seperti Nginx di produksi), sehingga pemeriksaan
+same-origin backend tidak menolak request dari dev server. `strictPort`
+aktif: bila port 3000 terpakai, dev server gagal start alih-alih pindah
+port.
 
 ## Build produksi
 
@@ -75,7 +83,7 @@ SSE.
 | --- | --- |
 | `/secure-gate` | Login, dan setup Super Admin pertama bila belum ada |
 | `/dashboard` | Ringkasan berkas/anomali/karantina, grafik performa siklus, aktivitas terbaru, daftar karantina, verifikasi terjadwal terakhir |
-| `/audit-trail` | Ledger dengan pencarian dan filter aksi, detail blok, verifikasi rantai, ekspor JSON |
+| `/audit-trail` | Ledger dengan pencarian dan filter aksi, detail blok, verifikasi rantai dan digest baseline, ekspor JSON |
 | `/settings` | Monitoring, baseline, maintenance, watch path dan pengecualian, Telegram, webhook backup, akun Auditor |
 | `/system` | Versi, OS, Go, uptime, mode karantina, watch path |
 
@@ -95,7 +103,13 @@ disimpan di `localStorage` sebagai `fim_lang`.
   saat aplikasi dibuka.
 - Kontrol yang dinonaktifkan untuk Auditor hanyalah kenyamanan; semua
   otorisasi ditegakkan backend.
-- Pesan error tidak menampilkan teks mentah dari server.
+- Pesan error tidak menampilkan teks mentah dari server: `src/lib/errors.ts`
+  memetakan field `code` dari backend ke pesan i18n, lalu ke kelas status
+  (server tak terjangkau, 429 dengan `Retry-After`, 403, 5xx).
+- Panel yang gagal dimuat menampilkan "Gagal memuat data" dengan tombol
+  coba lagi — tidak pernah tampil sebagai keadaan kosong.
+- Sesi yang ditolak server (401) mengembalikan pengguna ke halaman login
+  dengan penjelasan "sesi berakhir".
 - Pembaruan realtime memakai SSE (`/api/v1/events`) dengan reconnect
   backoff hingga 15 detik; polling hanya berjalan saat SSE terputus.
 
