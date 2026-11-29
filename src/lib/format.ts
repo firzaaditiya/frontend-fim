@@ -128,12 +128,3 @@ export function errorMessage(_error: unknown, fallback: string): string {
   // tidak perlu diubah; underscore menandakan sengaja tidak dipakai.
   return fallback;
 }
-
-export const ACTION_LABELS: Record<string, string> = {
-  MODIFIED: 'MODIFIED',
-  CREATED: 'CREATED',
-  DELETED: 'DELETED',
-  UNREADABLE: 'UNREADABLE',
-  MODE_CHANGED: 'MODE_CHANGED',
-  RELEASED: 'RELEASED',
-};
