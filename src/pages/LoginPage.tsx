@@ -116,19 +116,21 @@ export default function LoginPage() {
       login(res.data.role);
       navigate('/dashboard');
     } catch (err) {
-      // Pesan error dipetakan dari status HTTP saja, bukan dari pencocokan
-      // string terhadap pesan backend (rapuh: pesan setup berubah di
-      // v1.5.0 menjadi "username required and password must be 8-72
-      // characters", sehingga pencocokan lama tidak pernah cocok lagi).
-      const { status, retryAfterSec } = apiErrorInfo(err);
+      // Pesan dipetakan dari kode error API (field "code"), lalu dari
+      // status HTTP — tidak pernah dari teks mentah server.
+      const { status, code, retryAfterSec } = apiErrorInfo(err);
       if (status === 429) {
         setError(t('error.login_rate_limited', { seconds: retryAfterSec ?? 60 }));
       } else if (status === 401) {
         setError(t('login.invalidCreds'));
-      } else if (mode === 'setup' && status === 403) {
+      } else if (code === 'origin_forbidden') {
+        setError(t('error.origin_forbidden'));
+      } else if (mode === 'setup' && code === 'already_configured') {
         setError(t('login.alreadyConfigured'));
       } else if (mode === 'setup' && status === 400) {
         setError(t('login.pwdRange'));
+      } else if (status === 0) {
+        setError(t('error.network'));
       } else {
         setError(t('login.authFailed'));
       }

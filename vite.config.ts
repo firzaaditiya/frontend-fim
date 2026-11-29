@@ -23,7 +23,11 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': {
           target: `http://127.0.0.1:${apiPort}`,
-          changeOrigin: true,
+          // Host asli (localhost:3000) diteruskan, sama seperti Nginx di
+          // produksi (proxy_set_header Host $host). Dengan changeOrigin,
+          // Host menjadi 127.0.0.1:8080 sehingga pemeriksaan same-origin
+          // backend menolak setiap POST dari dev server (403).
+          changeOrigin: false,
         },
       },
     },
