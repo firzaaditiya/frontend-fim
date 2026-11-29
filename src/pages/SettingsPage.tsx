@@ -37,7 +37,8 @@ import {
   updateBaseline,
   updateSettings,
 } from '../lib/api';
-import { errorMessage, formatNumber } from '../lib/format';
+import { formatNumber } from '../lib/format';
+import { apiErrorMessage } from '../lib/errors';
 import {
   Badge,
   Button,
@@ -94,7 +95,7 @@ const INPUT_CLASS =
 
 export default function SettingsPage() {
   const { isAuditor, isAdmin } = useAuth();
-  const { t, lang } = useI18n();
+  const { t, has, lang } = useI18n();
   const [settings, setSettings] = useState<SettingsData | null>(null);
   const [tab, setTab] = useState<Tab>('operasional');
   const [loading, setLoading] = useState(true);
@@ -135,7 +136,7 @@ export default function SettingsPage() {
       setTelegramChatID(data.telegram_chat_id || '');
       setWebhookURL(data.backup_webhook_url || '');
     } catch (err) {
-      showToast('error', errorMessage(err, t('settings.settingsLoadFailed')));
+      showToast('error', apiErrorMessage(err, t, has, 'settings.settingsLoadFailed'));
     } finally {
       setLoading(false);
     }
@@ -201,7 +202,7 @@ export default function SettingsPage() {
       showToast('success', t('settings.settingsSaved'));
       await fetchSettings();
     } catch (err) {
-      showToast('error', errorMessage(err, t('settings.settingsSaveFailed')));
+      showToast('error', apiErrorMessage(err, t, has, 'settings.settingsSaveFailed'));
     } finally {
       setSaving(false);
     }
@@ -214,7 +215,7 @@ export default function SettingsPage() {
       showToast('success', success);
       await fetchSettings();
     } catch (err) {
-      showToast('error', errorMessage(err, t('settings.actionFailed')));
+      showToast('error', apiErrorMessage(err, t, has, 'settings.actionFailed'));
     } finally {
       setBusy(null);
     }
@@ -235,7 +236,7 @@ export default function SettingsPage() {
       });
       showToast('success', t('settings.telegramTestOk'));
     } catch (err) {
-      showToast('error', errorMessage(err, t('settings.telegramTestFailed')));
+      showToast('error', apiErrorMessage(err, t, has, 'settings.telegramTestFailed'));
     } finally {
       setBusy(null);
     }
@@ -266,7 +267,7 @@ export default function SettingsPage() {
       setAuditorPass('');
       await fetchSettings();
     } catch (err) {
-      showToast('error', errorMessage(err, t('settings.auditorCreateFailed')));
+      showToast('error', apiErrorMessage(err, t, has, 'settings.auditorCreateFailed'));
     } finally {
       setBusy(null);
     }
@@ -352,7 +353,7 @@ export default function SettingsPage() {
             }),
           );
         } else {
-          showToast('error', t('settings.actionFailed'));
+          showToast('error', apiErrorMessage(err, t, has, 'settings.actionFailed'));
         }
       } finally {
         setBusy(null);

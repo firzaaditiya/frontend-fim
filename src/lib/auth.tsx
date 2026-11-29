@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { getMe, logout as apiLogout } from './api';
 
@@ -14,6 +14,10 @@ interface AuthContextType {
   ready: boolean;
   login: (role: UserRole) => void;
   logout: () => void;
+  // sessionExpired = sesi yang sedang aktif ditolak server (401) — bukan
+  // logout manual. Halaman login memakainya untuk menjelaskan kenapa
+  // pengguna dikembalikan ke sana.
+  sessionExpired: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -26,6 +30,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<UserRole | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [ready, setReady] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const authenticatedRef = useRef(false);
+  useEffect(() => {
+    authenticatedRef.current = isAuthenticated;
+  }, [isAuthenticated]);
 
   const clearSession = useCallback(() => {
     setRole(null);
@@ -36,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Validasi runtime, bukan hanya tipe: role datang dari respons API
     // (any) dan role tak dikenal harus fail-closed, bukan tersimpan.
     if (!isValidRole(newRole)) return;
+    setSessionExpired(false);
     setRole(newRole);
     setIsAuthenticated(true);
   }, []);
@@ -62,7 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('fim_token');
     localStorage.removeItem('fim_role');
 
-    const onLogout = () => clearSession();
+    const onLogout = () => {
+      if (authenticatedRef.current) setSessionExpired(true);
+      clearSession();
+    };
     window.addEventListener('auth:logout', onLogout);
 
     let cancelled = false;
@@ -97,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ role, isAuthenticated, isAuditor, isAdmin, ready, login, logout }}
+      value={{ role, isAuthenticated, isAuditor, isAdmin, ready, login, logout, sessionExpired }}
     >
       {children}
     </AuthContext.Provider>

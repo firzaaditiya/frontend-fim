@@ -92,7 +92,6 @@ const DICT: Record<Lang, Record<string, string>> = {
     'login.adminCreated': 'Akun Super Admin berhasil dibuat. Silakan masuk.',
     'login.authFailed': 'Autentikasi gagal. Silakan coba lagi.',
     'login.invalidCreds': 'Username atau password salah.',
-    'login.rateLimited': 'Terlalu banyak percobaan masuk. Coba lagi setelah 60 detik.',
     'login.alreadyConfigured': 'Akun admin sudah dikonfigurasi. Gunakan mode masuk.',
 
     'dash.loading': 'Memuat ringkasan keamanan…',
@@ -472,6 +471,49 @@ const DICT: Record<Lang, Record<string, string>> = {
     'role.auditor': 'Auditor',
     'role.fullAccess': 'Akses penuh',
     'role.readOnly': 'Read-only',
+    // Pesan error API (berdasarkan field "code"), status panel, dan sesi.
+    'common.retry': 'Coba lagi',
+    'common.loadFailed': 'Gagal memuat data',
+    'common.loadFailedDesc': 'Data panel ini tidak terbaca dari server — bukan berarti kosong.',
+    'error.network': 'Server tidak dapat dihubungi. Periksa koneksi atau status layanan FIM.',
+    'error.rate_limited': 'Terlalu banyak permintaan. Coba lagi dalam {{seconds}} detik.',
+    'error.login_rate_limited': 'Terlalu banyak percobaan masuk. Coba lagi dalam {{seconds}} detik.',
+    'error.forbidden': 'Akses ditolak untuk tindakan ini.',
+    'error.read_only': 'Akun Auditor hanya dapat membaca; tindakan ini butuh Super Admin.',
+    'error.origin_forbidden': 'Permintaan ditolak karena asal (origin) halaman tidak diizinkan server.',
+    'error.internal': 'Terjadi kesalahan di server. Periksa log layanan FIM.',
+    'error.save_failed': 'Server gagal menyimpan konfigurasi (periksa izin berkas dan ruang disk).',
+    'error.invalid_interval': 'Interval pemindaian harus 30–86400 detik.',
+    'error.invalid_worker_count': 'Jumlah worker harus 1–16.',
+    'error.invalid_watch_path': 'Watch path tidak ada atau bukan direktori di server.',
+    'error.invalid_exclude_glob': 'Pola pengecualian tidak valid.',
+    'error.invalid_origin': 'Origin harus berbentuk scheme://host[:port] tanpa path; tanda * tidak diizinkan.',
+    'error.invalid_webhook_url': 'URL webhook harus http/https dan mengarah ke alamat publik.',
+    'error.telegram_env_managed': 'Kredensial Telegram dikelola lewat fim.env dan tidak dapat diubah dari dasbor.',
+    'error.telegram_not_configured': 'Token bot atau chat ID Telegram belum diisi.',
+    'error.telegram_failed': 'Telegram menolak atau tidak menjawab. Periksa token bot dan chat ID.',
+    'error.monitoring_running': 'Hentikan pemantauan terlebih dahulu.',
+    'error.monitoring_not_running': 'Pemantauan sedang tidak berjalan.',
+    'error.baseline_missing': 'Buat baseline terlebih dahulu sebelum memulai pemantauan.',
+    'error.scan_busy': 'Pemindaian sedang berjalan. Tunggu sampai selesai lalu coba lagi.',
+    'error.no_files': 'Tidak ada berkas di watch path. Periksa path dan isinya.',
+    'error.files_quarantined': 'Masih ada berkas dikarantina. Lepaskan atau hapus berkas itu dahulu.',
+    'error.reason_required': 'Alasan wajib diisi (1–500 karakter).',
+    'error.outside_watch_paths': 'Berkas berada di luar watch path.',
+    'error.not_quarantined': 'Berkas ini tidak sedang dikarantina.',
+    'error.backup_no_channel': 'Belum ada kanal backup: isi Telegram atau URL webhook terlebih dahulu.',
+    'error.backup_failed': 'Backup gagal dikirim ke semua kanal.',
+    'error.username_taken': 'Username sudah dipakai akun Super Admin.',
+    'error.invalid_credentials_format': 'Username wajib diisi dan password harus 8–72 karakter.',
+    'login.sessionExpired': 'Sesi Anda berakhir. Silakan masuk kembali.',
+    'login.pwdHint': 'Password 8–72 karakter.',
+    'audit.verifyBaseline': 'Verifikasi baseline',
+    'audit.baselineMatch': 'Baseline cocok dengan digest di {{block}}',
+    'audit.baselineMismatch': 'Baseline tidak cocok dengan digest terakhir',
+    'audit.baselineMatchToast': 'Digest baseline cocok.',
+    'audit.baselineMismatchToast': 'Digest baseline tidak cocok.',
+    'audit.baselineFailedMsg': 'Verifikasi baseline gagal dijalankan.',
+    'system.copyFailed': 'Tidak dapat menyalin: clipboard tidak tersedia di browser ini.',
   },
   en: {
     'app.tagline': 'File Integrity Monitoring',
@@ -558,7 +600,6 @@ const DICT: Record<Lang, Record<string, string>> = {
     'login.adminCreated': 'Super Admin account created. Please sign in.',
     'login.authFailed': 'Authentication failed. Please try again.',
     'login.invalidCreds': 'Incorrect username or password.',
-    'login.rateLimited': 'Too many sign-in attempts. Try again after 60 seconds.',
     'login.alreadyConfigured': 'Admin account is already configured. Use sign-in mode.',
 
     'dash.loading': 'Loading security overview…',
@@ -932,6 +973,49 @@ const DICT: Record<Lang, Record<string, string>> = {
     'role.auditor': 'Auditor',
     'role.fullAccess': 'Full access',
     'role.readOnly': 'Read-only',
+    // Pesan error API (berdasarkan field "code"), status panel, dan sesi.
+    'common.retry': 'Try again',
+    'common.loadFailed': 'Failed to load data',
+    'common.loadFailedDesc': 'This panel could not be read from the server — it is not empty.',
+    'error.network': 'Cannot reach the server. Check the connection or the FIM service status.',
+    'error.rate_limited': 'Too many requests. Try again in {{seconds}} seconds.',
+    'error.login_rate_limited': 'Too many sign-in attempts. Try again in {{seconds}} seconds.',
+    'error.forbidden': 'Access denied for this action.',
+    'error.read_only': 'Auditor accounts are read-only; this action needs a Super Admin.',
+    'error.origin_forbidden': 'Request rejected because the page origin is not allowed by the server.',
+    'error.internal': 'Server error. Check the FIM service logs.',
+    'error.save_failed': 'The server could not save the configuration (check file permissions and disk space).',
+    'error.invalid_interval': 'Scan interval must be 30–86400 seconds.',
+    'error.invalid_worker_count': 'Worker count must be 1–16.',
+    'error.invalid_watch_path': 'Watch path does not exist or is not a directory on the server.',
+    'error.invalid_exclude_glob': 'Invalid exclusion pattern.',
+    'error.invalid_origin': 'Origins must be scheme://host[:port] without a path; * is not allowed.',
+    'error.invalid_webhook_url': 'Webhook URL must be http/https and point to a public address.',
+    'error.telegram_env_managed': 'Telegram credentials are managed in fim.env and cannot be changed from the dashboard.',
+    'error.telegram_not_configured': 'Telegram bot token or chat ID is missing.',
+    'error.telegram_failed': 'Telegram rejected the request or did not respond. Check the bot token and chat ID.',
+    'error.monitoring_running': 'Stop monitoring first.',
+    'error.monitoring_not_running': 'Monitoring is not running.',
+    'error.baseline_missing': 'Create a baseline before starting monitoring.',
+    'error.scan_busy': 'A scan is running. Wait for it to finish and try again.',
+    'error.no_files': 'No files found in the watch paths. Check the paths and their contents.',
+    'error.files_quarantined': 'Some files are still quarantined. Release or delete them first.',
+    'error.reason_required': 'A reason is required (1–500 characters).',
+    'error.outside_watch_paths': 'The file is outside the watch paths.',
+    'error.not_quarantined': 'This file is not currently quarantined.',
+    'error.backup_no_channel': 'No backup channel yet: set up Telegram or a webhook URL first.',
+    'error.backup_failed': 'Backup could not be delivered to any channel.',
+    'error.username_taken': 'That username is already used by the Super Admin account.',
+    'error.invalid_credentials_format': 'Username is required and the password must be 8–72 characters.',
+    'login.sessionExpired': 'Your session has ended. Please sign in again.',
+    'login.pwdHint': 'Password must be 8–72 characters.',
+    'audit.verifyBaseline': 'Verify baseline',
+    'audit.baselineMatch': 'Baseline matches the digest in {{block}}',
+    'audit.baselineMismatch': 'Baseline does not match the latest digest',
+    'audit.baselineMatchToast': 'Baseline digest matches.',
+    'audit.baselineMismatchToast': 'Baseline digest does not match.',
+    'audit.baselineFailedMsg': 'Baseline verification could not be started.',
+    'system.copyFailed': 'Cannot copy: the clipboard is not available in this browser.',
   },
 };
 
@@ -940,6 +1024,8 @@ interface I18nContextValue {
   setLang: (lang: Lang) => void;
   toggleLang: () => void;
   t: (key: string, vars?: Record<string, string | number>) => string;
+  // has: apakah kunci terjemahan ada (dipakai pemetaan kode error API).
+  has: (key: string) => boolean;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -983,9 +1069,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [lang],
   );
 
+  const has = useCallback((key: string) => key in DICT[lang] || key in DICT.id, [lang]);
+
   const value = useMemo(
-    () => ({ lang, setLang, toggleLang, t }),
-    [lang, setLang, toggleLang, t],
+    () => ({ lang, setLang, toggleLang, t, has }),
+    [lang, setLang, toggleLang, t, has],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

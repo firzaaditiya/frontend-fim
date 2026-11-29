@@ -9,6 +9,7 @@ import {
   EyeOff,
   Fingerprint,
   Hash,
+  Info,
   Languages,
   LockKeyhole,
   Radio,
@@ -17,6 +18,7 @@ import {
 import { getHealth, login as apiLogin, setupPassword } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
+import { apiErrorInfo } from '../lib/errors';
 import { Badge, Button, Field, Spinner } from '../components/ui';
 
 type Mode = 'login' | 'setup';
@@ -34,8 +36,10 @@ export default function LoginPage() {
   // footer login pernah menampilkan v1.1.0 saat aplikasi sudah v1.3.0.
   const [appVersion, setAppVersion] = useState('');
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, sessionExpired } = useAuth();
   const { t, lang, toggleLang } = useI18n();
+  // Notice sesi berakhir ditampilkan sampai pengguna mencoba masuk lagi.
+  const [showExpired, setShowExpired] = useState(sessionExpired);
 
   useEffect(() => {
     let cancelled = false;
@@ -83,6 +87,7 @@ export default function LoginPage() {
   };
 
   const handleSubmit = async (event: FormEvent) => {
+    setShowExpired(false);
     event.preventDefault();
     setError('');
     setNotice('');
@@ -115,9 +120,9 @@ export default function LoginPage() {
       // string terhadap pesan backend (rapuh: pesan setup berubah di
       // v1.5.0 menjadi "username required and password must be 8-72
       // characters", sehingga pencocokan lama tidak pernah cocok lagi).
-      const status = (err as { response?: { status?: number } })?.response?.status;
+      const { status, retryAfterSec } = apiErrorInfo(err);
       if (status === 429) {
-        setError(t('login.rateLimited'));
+        setError(t('error.login_rate_limited', { seconds: retryAfterSec ?? 60 }));
       } else if (status === 401) {
         setError(t('login.invalidCreds'));
       } else if (mode === 'setup' && status === 403) {
@@ -242,6 +247,16 @@ export default function LoginPage() {
               </p>
             </div>
 
+            {showExpired && !notice && !error && (
+              <div
+                role="status"
+                className="mb-4 flex items-start gap-2 rounded-lg border border-info/30 bg-info/10 p-2.5 text-[11px] text-info"
+              >
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>{t('login.sessionExpired')}</span>
+              </div>
+            )}
+
             {notice && (
               <div
                 role="status"
@@ -283,7 +298,11 @@ export default function LoginPage() {
                 />
               </Field>
 
-              <Field label={t('login.password')} htmlFor="password">
+              <Field
+                label={t('login.password')}
+                htmlFor="password"
+                hint={mode === 'setup' ? <span id="password-hint">{t('login.pwdHint')}</span> : undefined}
+              >
                 <div className="relative">
                   <input
                     id="password"
@@ -297,7 +316,11 @@ export default function LoginPage() {
                     minLength={mode === 'setup' ? 8 : undefined}
                     maxLength={72}
                     aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? 'login-error' : undefined}
+                    aria-describedby={
+                      [error ? 'login-error' : '', mode === 'setup' ? 'password-hint' : '']
+                        .filter(Boolean)
+                        .join(' ') || undefined
+                    }
                   />
                   <button
                     type="button"

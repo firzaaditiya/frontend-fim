@@ -117,14 +117,3 @@ export function dirname(path: string | null | undefined): string {
   const index = normalized.lastIndexOf('/');
   return index > 0 ? normalized.slice(0, index) : '';
 }
-
-export function errorMessage(_error: unknown, fallback: string): string {
-  // Sengaja TIDAK memakai pesan mentah dari server: string itu ditulis
-  // untuk log/diagnostik (bahasa Inggris, kadang berisi detail internal)
-  // dan tidak pantas tampil ke operator. Pemanggil selalu menyediakan
-  // fallback berbahasa pengguna; pemetaan status HTTP yang lebih halus
-  // dilakukan di tempat pemanggil bila diperlukan (lihat LoginPage).
-  // Parameter pertama dipertahankan agar 5 call site di SettingsPage
-  // tidak perlu diubah; underscore menandakan sengaja tidak dipakai.
-  return fallback;
-}
