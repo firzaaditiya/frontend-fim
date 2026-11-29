@@ -1,6 +1,9 @@
 # FIM Frontend
 
-**Versi 1.7.0** (`package.json`; sama dengan rilis backend).
+[English](README.en.md)
+
+**Versi 1.7.1** (`package.json`; sama dengan rilis backend). Versi aplikasi
+hanya ditampilkan di halaman Sistem setelah login.
 
 Dasbor web untuk FIM (File Integrity Monitoring): memantau status
 pemindaian, meninjau ledger, mengelola karantina, dan mengatur daemon.
@@ -26,6 +29,16 @@ Rentang di `package.json` dimulai dari versi yang terkunci di
 | ESLint | 10.14.0 |
 
 ## Pengembangan
+
+Cara tercepat di Windows — backend dan dasbor sekaligus, dari repository
+backend (kedua repository berdampingan):
+
+```powershell
+cd ..\backend-fim
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
+```
+
+Panduan demo lengkap ada di backend: `docs/DEMO.md`. Langkah manual:
 
 1. Jalankan backend lokal dari repository backend — satu perintah, semua
    data di `.run/`:
@@ -65,17 +78,14 @@ npm run build        # tsc -b && vite build → dist/
 npm run preview      # pratinjau lokal di port 4173
 ```
 
-`dist/` tidak di-commit. Sajikan isinya sebagai berkas statis, mis.:
-
-```bash
-pm2 serve dist/ 3001 --name fim-dashboard --spa
-```
-
-Dasbor dan API wajib berada di **satu origin** di balik reverse proxy
-(`/` → dasbor, `/api/` → backend `127.0.0.1:8080`), agar cookie sesi
-berlaku tanpa CORS. Contoh konfigurasi Nginx ada di README backend
-(bagian *Reverse proxy*); `proxy_buffering off` di `/api/` wajib untuk
-SSE.
+`dist/` tidak di-commit. Di produksi, Nginx menyajikan isi `dist/`
+langsung sebagai berkas statis (tanpa Node di server) dan meneruskan
+`/api/` ke backend `127.0.0.1:8080`, sehingga dasbor dan API berada di
+**satu origin** dan cookie sesi berlaku tanpa CORS. Konfigurasi siap pakai:
+`deploy/nginx/fim.conf` di repository backend; langkah lengkap untuk VPS
+Ubuntu: `docs/DEPLOY.md` di repository backend. `proxy_buffering off` di
+`/api/` wajib untuk SSE, dan HTTPS wajib karena cookie sesi bertanda
+`Secure`.
 
 ## Halaman
 
