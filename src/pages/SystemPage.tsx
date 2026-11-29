@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   Activity,
   Bell,
@@ -34,13 +35,17 @@ export default function SystemPage() {
   const [info, setInfo] = useState<SystemInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  // Waktu lokal saat info dimuat: uptime berjalan dihitung dari sini,
+  // bukan dari jam server, agar selisih jam klien-server tidak berpengaruh.
+  const [loadedAt, setLoadedAt] = useState(() => Date.now());
 
   const load = useCallback(async (showLoader = false) => {
     if (showLoader) setLoading(true);
     try {
       const res = await getSystemInfo();
       setInfo(res.data);
+      setLoadedAt(Date.now());
       setHasError(false);
     } catch {
       setHasError(true);
@@ -74,9 +79,10 @@ export default function SystemPage() {
     ].join('\n');
     try {
       await navigator.clipboard.writeText(text);
-      setToast(t('system.copied'));
+      setToast({ text: t('system.copied'), tone: 'success' });
     } catch {
-      /* clipboard tidak tersedia */
+      // Clipboard API butuh konteks aman (HTTPS/localhost) dan izin browser.
+      setToast({ text: t('system.copyFailed'), tone: 'error' });
     }
   };
 
@@ -158,7 +164,7 @@ export default function SystemPage() {
             <InfoRow label={t('system.goVersion')} value={info?.go_version ?? '—'} />
             <InfoRow
               label={t('system.uptime')}
-              value={info ? formatDuration(info.uptime_sec, lang) : '—'}
+              value={info ? <LiveUptime baseSec={info.uptime_sec} since={loadedAt} /> : '—'}
             />
             <InfoRow
               label={t('system.workers')}
@@ -299,9 +305,22 @@ export default function SystemPage() {
         </div>
       </Card>
 
-      {toast && <Toast message={toast} tone="success" onClose={() => setToast(null)} />}
+      {toast && <Toast message={toast.text} tone={toast.tone} onClose={() => setToast(null)} />}
     </div>
   );
+}
+
+// Uptime yang terus berjalan tanpa memuat ulang info sistem. Tampilan
+// beresolusi menit, jadi cukup diperbarui tiap 30 detik.
+function LiveUptime({ baseSec, since }: { baseSec: number; since: number }) {
+  const { lang } = useI18n();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const elapsed = Math.max(0, (now - since) / 1000);
+  return <>{formatDuration(baseSec + elapsed, lang)}</>;
 }
 
 function InfoRow({
@@ -310,7 +329,7 @@ function InfoRow({
   tone = 'neutral',
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   tone?: 'neutral' | 'success' | 'warning' | 'danger';
 }) {
   const toneClass = {

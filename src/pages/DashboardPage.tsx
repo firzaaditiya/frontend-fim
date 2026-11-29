@@ -55,6 +55,7 @@ import {
 } from '../lib/format';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
+import { apiErrorMessage } from '../lib/errors';
 import { useRealtime, useRealtimeEvent } from '../lib/realtime';
 import {
   Badge,
@@ -160,7 +161,7 @@ const TOOLTIP_STYLE = {
 const TOOLTIP_LABEL_STYLE = { color: '#9ca09a', fontSize: 9, marginBottom: 2 };
 
 export default function DashboardPage() {
-  const { t, lang } = useI18n();
+  const { t, has, lang } = useI18n();
   const { connected } = useRealtime();
   const { isAuditor } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
@@ -301,8 +302,8 @@ export default function DashboardPage() {
       });
       setReleaseTarget(null);
       await loadData(true);
-    } catch {
-      setToast({ text: t('dash.releaseFailed'), type: 'error' });
+    } catch (err) {
+      setToast({ text: apiErrorMessage(err, t, has, 'dash.releaseFailed'), type: 'error' });
     } finally {
       setReleasing(false);
     }

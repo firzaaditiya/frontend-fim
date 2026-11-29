@@ -91,6 +91,22 @@ export const getBlocks = (
 
 export const verifyChain = () => api.get('/ledger/verify');
 
+// Bandingkan digest baseline aktif dengan digest yang tercatat di blok
+// BASELINE_INIT/BASELINE_UPDATE terakhir. Ketidakcocokan wajar setelah
+// perubahan sah yang belum di-rebuild; yang dicari adalah perubahan
+// baseline di luar jalur resmi.
+export interface BaselineVerification {
+  match: boolean;
+  block_id: string;
+  expected_digest: string;
+  actual_digest: string;
+  expected_count: number;
+  actual_count: number;
+  message: string;
+}
+
+export const verifyBaseline = () => api.get<BaselineVerification>('/ledger/verify-baseline');
+
 // Ledger export → mengembalikan JSON blob (untuk unduhan file).
 export const exportLedger = () =>
   api.get('/ledger/export', { responseType: 'blob', timeout: 120000 });

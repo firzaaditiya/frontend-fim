@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Download,
   FileSearch,
+  Fingerprint,
   Link2,
   Lock,
   Search,
@@ -16,12 +17,15 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
+import { apiErrorMessage } from '../lib/errors';
 import { useRealtimeEvent } from '../lib/realtime';
 import {
   exportLedger,
   getBlocks,
   releaseQuarantine,
+  verifyBaseline,
   verifyChain,
+  type BaselineVerification,
   type BlockAction,
 } from '../lib/api';
 import {
@@ -38,6 +42,7 @@ import {
   ConfirmDialog,
   CopyButton,
   EmptyState,
+  PanelError,
   PageHeader,
   Spinner,
   Toast,
@@ -129,18 +134,22 @@ const ACTION_TONE: Record<string, 'danger' | 'warning' | 'muted' | 'success'> = 
 
 export default function AuditTrailPage() {
   const { isAuditor } = useAuth();
-  const { t, lang } = useI18n();
+  const { t, has, lang } = useI18n();
   const [data, setData] = useState<PaginatedResponse | null>(null);
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<FilterValue>('ALL');
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [verify, setVerify] = useState<VerifyResult | null>(null);
   // verifyError terpisah dari verify: verifikasi yang GAGAL DIJALANKAN
   // (backend tidak terjangkau) bukan berarti rantai RUSAK.
   const [verifyError, setVerifyError] = useState('');
   const [verifying, setVerifying] = useState(false);
+  const [baseline, setBaseline] = useState<BaselineVerification | null>(null);
+  const [baselineError, setBaselineError] = useState('');
+  const [verifyingBaseline, setVerifyingBaseline] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [selectedBlock, setSelectedBlock] = useState<Block | null>(null);
   const [releaseTarget, setReleaseTarget] = useState<Block | null>(null);
@@ -163,13 +172,15 @@ export default function AuditTrailPage() {
       try {
         const res = await getBlocks(page, limit, search || undefined, filter);
         setData({ ...res.data, blocks: res.data.blocks ?? [] });
-      } catch {
-        showToast('error', t('audit.loadFailed'));
+        setLoadFailed(false);
+      } catch (err) {
+        setLoadFailed(true);
+        showToast('error', apiErrorMessage(err, t, has, 'audit.loadFailed'));
       } finally {
         if (!silent) setLoading(false);
       }
     },
-    [page, search, filter, t],
+    [page, search, filter, t, has],
   );
 
   useEffect(() => {
@@ -220,6 +231,25 @@ export default function AuditTrailPage() {
     }
   };
 
+  const handleVerifyBaseline = async () => {
+    setVerifyingBaseline(true);
+    setBaselineError('');
+    try {
+      const res = await verifyBaseline();
+      setBaseline(res.data);
+      showToast(
+        res.data.match ? 'success' : 'error',
+        res.data.match ? t('audit.baselineMatchToast') : t('audit.baselineMismatchToast'),
+      );
+    } catch {
+      setBaseline(null);
+      setBaselineError(t('audit.baselineFailedMsg'));
+      showToast('error', t('audit.baselineFailedMsg'));
+    } finally {
+      setVerifyingBaseline(false);
+    }
+  };
+
   const handleExport = async () => {
     setExporting(true);
     try {
@@ -234,8 +264,8 @@ export default function AuditTrailPage() {
       document.body.removeChild(anchor);
       URL.revokeObjectURL(url);
       showToast('success', t('audit.exportSuccess'));
-    } catch {
-      showToast('error', t('audit.exportFailed'));
+    } catch (err) {
+      showToast('error', apiErrorMessage(err, t, has, 'audit.exportFailed'));
     } finally {
       setExporting(false);
     }
@@ -254,8 +284,8 @@ export default function AuditTrailPage() {
       setReleaseTarget(null);
       setSelectedBlock(null);
       await fetchBlocks();
-    } catch {
-      showToast('error', t('audit.releaseFailed'));
+    } catch (err) {
+      showToast('error', apiErrorMessage(err, t, has, 'audit.releaseFailed'));
     } finally {
       setReleasing(false);
     }
@@ -278,6 +308,14 @@ export default function AuditTrailPage() {
               loading={exporting}
             >
               {t('audit.export')}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<Fingerprint className="h-3.5 w-3.5" />}
+              onClick={handleVerifyBaseline}
+              loading={verifyingBaseline}
+            >
+              {t('audit.verifyBaseline')}
             </Button>
             <Button
               variant="primary"
@@ -328,6 +366,43 @@ export default function AuditTrailPage() {
             <p className="mt-0.5 text-muted-foreground">
               {verify.message} · {verify.total_blocks} block
               {verify.verified_at ? ` · ${formatRelative(verify.verified_at, lang)}` : ''}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {baselineError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning"
+        >
+          <ShieldX className="mt-0.5 h-4 w-4 shrink-0" />
+          <p className="font-semibold">{baselineError}</p>
+        </div>
+      )}
+
+      {baseline && (
+        <div
+          role="status"
+          className={`flex items-start gap-2.5 rounded-lg border p-3 text-[11px] ${
+            baseline.match
+              ? 'border-success/30 bg-success/10 text-success'
+              : 'border-warning/30 bg-warning/10 text-warning'
+          }`}
+        >
+          {baseline.match ? (
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+          ) : (
+            <ShieldX className="mt-0.5 h-4 w-4 shrink-0" />
+          )}
+          <div>
+            <p className="font-semibold">
+              {baseline.match
+                ? t('audit.baselineMatch', { block: baseline.block_id || '—' })
+                : t('audit.baselineMismatch')}
+            </p>
+            <p className="mt-0.5 text-muted-foreground">
+              {baseline.message} · {baseline.actual_count}/{baseline.expected_count}
             </p>
           </div>
         </div>
@@ -391,6 +466,12 @@ export default function AuditTrailPage() {
                       <Spinner className="h-4 w-4 text-accent" />
                       {t('audit.loadingBlocks')}
                     </div>
+                  </td>
+                </tr>
+              ) : loadFailed ? (
+                <tr>
+                  <td colSpan={7}>
+                    <PanelError onRetry={() => void fetchBlocks()} />
                   </td>
                 </tr>
               ) : data && data.blocks.length > 0 ? (
