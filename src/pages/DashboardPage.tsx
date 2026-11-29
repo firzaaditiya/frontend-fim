@@ -64,6 +64,7 @@ import {
   EmptyState,
   LoadingBlock,
   PageHeader,
+  PanelError,
   Toast,
 } from '../components/ui';
 
@@ -120,6 +121,15 @@ interface VerifyResult {
   verified_at: string;
 }
 
+type Panel = 'metrics' | 'blocks' | 'settings' | 'quarantined';
+
+const NO_FAILURES: Record<Panel, boolean> = {
+  metrics: false,
+  blocks: false,
+  settings: false,
+  quarantined: false,
+};
+
 const ACTION_TONE: Record<string, 'danger' | 'warning' | 'muted'> = {
   MODIFIED: 'danger',
   CREATED: 'warning',
@@ -174,10 +184,9 @@ export default function DashboardPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  // Jam lokal untuk hitung mundur pemindaian berikutnya (v1.2.0). Diperbarui
-  // tiap detik agar operator dapat mengamati polling deterministik secara
-  // langsung, bukan hanya membaca interval pada pengaturan.
-  const [now, setNow] = useState(() => Date.now());
+  // Panel yang datanya gagal dimuat pada pemuatan terakhir. Panel ini
+  // menampilkan PanelError, bukan keadaan kosong.
+  const [failed, setFailed] = useState<Record<Panel, boolean>>(NO_FAILURES);
   const inFlight = useRef(false);
 
   const loadData = useCallback(async (silent = false) => {
@@ -207,6 +216,12 @@ export default function DashboardPage() {
       } else {
         setLoadError('dash.loadError');
       }
+      setFailed({
+        metrics: metricsRes.status === 'rejected',
+        blocks: blocksRes.status === 'rejected',
+        settings: settingsRes.status === 'rejected',
+        quarantined: quarantinedRes.status === 'rejected',
+      });
       if (metricsRes.status === 'fulfilled') {
         setMetrics(metricsRes.value.data.metrics || []);
       }
@@ -234,11 +249,6 @@ export default function DashboardPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadData(true);
   }, [loadData]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   // Polling hanya menjadi fallback saat SSE tidak terhubung.
   useEffect(() => {
@@ -309,18 +319,11 @@ export default function DashboardPage() {
   }));
 
   const lastMetric = metrics[metrics.length - 1];
-  // Pemindaian berikutnya diperkirakan dari siklus terakhir + interval.
-  // Nilai ini sengaja null (bukan tebakan) bila pemantauan berhenti, mode
-  // pemeliharaan aktif, atau belum ada siklus yang tercatat, agar dasbor
-  // tidak menampilkan hitung mundur yang menyesatkan.
-  const nextScanInSec = (() => {
-    if (!stats?.is_monitoring || stats?.maintenance_mode || !lastMetric) return null;
-    const intervalSec = settings?.scan_interval_sec;
-    if (!intervalSec || intervalSec <= 0) return null;
-    const last = new Date(lastMetric.timestamp).getTime();
-    if (Number.isNaN(last)) return null;
-    return Math.ceil((last + intervalSec * 1000 - now) / 1000);
-  })();
+  // Hitung mundur hanya aktif bila pemantauan berjalan, tidak dalam mode
+  // pemeliharaan, dan sudah ada siklus tercatat (lihat NextScanCountdown).
+  const countdownActive = Boolean(
+    stats?.is_monitoring && !stats?.maintenance_mode && lastMetric && settings?.scan_interval_sec,
+  );
   const avgMs =
     metrics.length > 0
       ? Math.round(metrics.reduce((total, metric) => total + metric.elapsed_ms, 0) / metrics.length)
@@ -506,7 +509,9 @@ export default function DashboardPage() {
                 </span>
               </div>
               <div className="h-48">
-                {chartData.length === 0 ? (
+                {failed.metrics ? (
+                  <PanelError onRetry={() => void loadData()} />
+                ) : chartData.length === 0 ? (
                   <EmptyState
                     icon={<Activity className="h-6 w-6" />}
                     title={t('dash.noMetrics')}
@@ -568,7 +573,9 @@ export default function DashboardPage() {
                 </span>
               </div>
               <div className="h-48">
-                {chartData.length === 0 ? (
+                {failed.metrics ? (
+                  <PanelError onRetry={() => void loadData()} />
+                ) : chartData.length === 0 ? (
                   <EmptyState
                     icon={<Cpu className="h-6 w-6" />}
                     title={t('dash.noMemory')}
@@ -660,11 +667,11 @@ export default function DashboardPage() {
             <StatusRow
               label={t('dash.nextScan')}
               value={
-                nextScanInSec === null
-                  ? '—'
-                  : nextScanInSec <= 0
-                    ? t('dash.nextScanSoon')
-                    : t('dash.seconds', { value: nextScanInSec })
+                <NextScanCountdown
+                  active={countdownActive}
+                  lastScanAt={lastMetric?.timestamp}
+                  intervalSec={settings?.scan_interval_sec}
+                />
               }
               icon={<Timer className="h-3 w-3" />}
             />
@@ -700,7 +707,9 @@ export default function DashboardPage() {
               {t('dash.watchPaths')}
             </p>
             <div className="space-y-1.5">
-              {(settings?.watch_paths ?? []).length === 0 ? (
+              {failed.settings ? (
+                <p role="alert" className="text-[11px] text-danger">{t('common.loadFailed')}</p>
+              ) : (settings?.watch_paths ?? []).length === 0 ? (
                 <p className="text-[11px] text-muted-foreground">{t('dash.notConfigured')}</p>
               ) : (
                 settings?.watch_paths.map((path) => (
@@ -779,7 +788,9 @@ export default function DashboardPage() {
           }
           padded={false}
         >
-          {recent.length === 0 ? (
+          {failed.blocks ? (
+            <PanelError onRetry={() => void loadData()} />
+          ) : recent.length === 0 ? (
             <EmptyState
               icon={<ShieldCheck className="h-7 w-7" />}
               title={t('dash.noAnomalies')}
@@ -891,7 +902,9 @@ export default function DashboardPage() {
         icon={<Lock className="h-4 w-4" />}
         padded={false}
       >
-        {quarantined.length === 0 ? (
+        {failed.quarantined ? (
+          <PanelError onRetry={() => void loadData()} />
+        ) : quarantined.length === 0 ? (
           <EmptyState
             icon={<ShieldCheck className="h-7 w-7" />}
             title={t('dash.quarantinedEmpty')}
@@ -1000,6 +1013,35 @@ function StatCard({
   );
 }
 
+// Hitung mundur pemindaian berikutnya: siklus terakhir + interval. Jamnya
+// berdetak di komponen kecil ini saja, sehingga halaman dasbor (termasuk
+// grafik) tidak dirender ulang setiap detik. Bila tidak aktif, tampil "—"
+// alih-alih tebakan.
+function NextScanCountdown({
+  active,
+  lastScanAt,
+  intervalSec,
+}: {
+  active: boolean;
+  lastScanAt?: string;
+  intervalSec?: number;
+}) {
+  const { t } = useI18n();
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [active]);
+
+  if (!active || !lastScanAt || !intervalSec || intervalSec <= 0) return <>—</>;
+  const last = new Date(lastScanAt).getTime();
+  if (Number.isNaN(last)) return <>—</>;
+  const remaining = Math.ceil((last + intervalSec * 1000 - now) / 1000);
+  return <>{remaining <= 0 ? t('dash.nextScanSoon') : t('dash.seconds', { value: remaining })}</>;
+}
+
 function StatusRow({
   label,
   value,
@@ -1007,7 +1049,7 @@ function StatusRow({
   icon,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'muted';
   icon?: ReactNode;
 }) {

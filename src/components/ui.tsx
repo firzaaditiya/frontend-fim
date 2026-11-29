@@ -240,6 +240,29 @@ export function EmptyState({
   );
 }
 
+// PanelError: keadaan "data gagal dimuat" untuk satu panel. Sengaja berbeda
+// dari EmptyState — pada alat keamanan, "tidak ada data" dan "data tidak
+// diketahui" tidak boleh terlihat sama.
+export function PanelError({ onRetry }: { onRetry?: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div role="alert">
+      <EmptyState
+        icon={<AlertTriangle className="h-6 w-6 text-danger" />}
+        title={t('common.loadFailed')}
+        description={t('common.loadFailedDesc')}
+        action={
+          onRetry ? (
+            <Button size="sm" onClick={onRetry}>
+              {t('common.retry')}
+            </Button>
+          ) : undefined
+        }
+      />
+    </div>
+  );
+}
+
 type ToastTone = 'success' | 'error' | 'info';
 
 const toastStyles: Record<ToastTone, { border: string; icon: ReactNode }> = {
