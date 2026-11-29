@@ -1,0 +1,2 @@
+# Consistent LF line endings regardless of the platform that checks out.
+* text=auto eol=lf
