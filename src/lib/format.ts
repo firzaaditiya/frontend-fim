@@ -1,4 +1,4 @@
-export type FormatLang = 'id' | 'en';
+type FormatLang = 'id' | 'en';
 
 function localeOf(lang: FormatLang): string {
   return lang === 'en' ? 'en-US' : 'id-ID';

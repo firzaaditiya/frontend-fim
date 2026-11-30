@@ -2,6 +2,7 @@ import { isAxiosError } from 'axios';
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 
+// Tipe kembalian publik apiErrorInfo (dipakai pemanggil dan tes).
 export interface ApiErrorInfo {
   // status 0 = tidak ada respons (jaringan putus, server mati, timeout).
   status: number;

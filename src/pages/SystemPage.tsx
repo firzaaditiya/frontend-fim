@@ -22,6 +22,7 @@ import { getSystemInfo, type SystemInfo } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { formatDuration, formatNumber } from '../lib/format';
 import { Badge, Button, Card, LoadingBlock, PageHeader, Toast } from '../components/ui';
+import { LiveUptime } from '../components/LiveUptime';
 
 function osLabel(os: string): string {
   if (os === 'windows') return 'Windows';
@@ -125,7 +126,7 @@ export default function SystemPage() {
       {hasError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-[11px] text-danger"
+          className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-xs text-danger"
         >
           <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{t('system.loadFailed')}</span>
@@ -141,7 +142,7 @@ export default function SystemPage() {
           <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
             {t('app.tagline')}
           </p>
-          <div className="mt-4 space-y-2 text-[10px]">
+          <div className="mt-4 space-y-2 text-xs">
             <InfoRow label={t('system.version')} value={info?.version ?? '—'} />
             <InfoRow
               label={t('system.apiStatus')}
@@ -157,7 +158,7 @@ export default function SystemPage() {
         </Card>
 
         <Card title={t('system.environment')} icon={<Server className="h-4 w-4" />}>
-          <div className="space-y-2 text-[10px]">
+          <div className="space-y-2 text-xs">
             <InfoRow label={t('system.os')} value={info ? osLabel(info.os) : '—'} />
             <InfoRow label={t('system.arch')} value={info?.arch ?? '—'} />
             <InfoRow label={t('system.goVersion')} value={info?.go_version ?? '—'} />
@@ -177,7 +178,7 @@ export default function SystemPage() {
         </Card>
 
         <Card title={t('common.status')} icon={<Activity className="h-4 w-4" />}>
-          <div className="space-y-2 text-[10px]">
+          <div className="space-y-2 text-xs">
             <InfoRow
               label={t('settings.monitoring')}
               value={
@@ -207,7 +208,7 @@ export default function SystemPage() {
             <InfoRow label="API" value="/api/v1" />
           </div>
           {info?.quarantine_mode === 'readonly_fallback' && (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-warning/25 bg-warning/10 p-2.5 text-[10px] leading-relaxed text-warning">
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-warning/25 bg-warning/10 p-2.5 text-xs leading-relaxed text-warning">
               <Wrench className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{t('system.quarantineNote')}</span>
             </div>
@@ -231,7 +232,7 @@ export default function SystemPage() {
             ].map((item) => (
               <li
                 key={item.text}
-                className="flex items-center gap-2 rounded-lg border border-border bg-background/40 px-2.5 py-2 text-[10px] text-muted-foreground"
+                className="flex items-center gap-2 rounded-lg border border-border bg-background/40 px-2.5 py-2 text-xs text-muted-foreground"
               >
                 <span className="text-accent">{item.icon}</span>
                 <span>{item.text}</span>
@@ -244,23 +245,23 @@ export default function SystemPage() {
           <div className="space-y-3">
             <div className="rounded-lg border border-accent/25 bg-accent/[0.06] p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-foreground">
+                <span className="text-xs font-semibold text-foreground">
                   {t('role.superAdmin')}
                 </span>
                 <Badge tone="accent">{t('role.fullAccess')}</Badge>
               </div>
-              <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 {t('system.superAdminDesc')}
               </p>
             </div>
             <div className="rounded-lg border border-border bg-background/40 p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-foreground">
+                <span className="text-xs font-semibold text-foreground">
                   {t('role.auditor')}
                 </span>
                 <Badge tone="info">{t('role.readOnly')}</Badge>
               </div>
-              <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 {t('system.auditorDesc')}
               </p>
             </div>
@@ -274,13 +275,13 @@ export default function SystemPage() {
         icon={<FolderOpen className="h-4 w-4" />}
       >
         {(info?.watch_paths.length ?? 0) === 0 ? (
-          <p className="text-[11px] text-muted-foreground">{t('dash.notConfigured')}</p>
+          <p className="text-xs text-muted-foreground">{t('dash.notConfigured')}</p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">
             {info?.watch_paths.map((path) => (
               <p
                 key={path}
-                className="truncate rounded-lg border border-border bg-background/50 px-2.5 py-2 font-mono text-[10px] text-muted-foreground"
+                className="truncate rounded-lg border border-border bg-background/50 px-2.5 py-2 font-mono text-xs text-muted-foreground"
                 title={path}
               >
                 {path}
@@ -288,7 +289,7 @@ export default function SystemPage() {
             ))}
           </div>
         )}
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-3 text-[10px] text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-3 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="h-3 w-3 text-accent" />
             {info ? `${info.scan_interval_sec}s` : '—'}
@@ -307,19 +308,6 @@ export default function SystemPage() {
       {toast && <Toast message={toast.text} tone={toast.tone} onClose={() => setToast(null)} />}
     </div>
   );
-}
-
-// Uptime yang terus berjalan tanpa memuat ulang info sistem. Tampilan
-// beresolusi menit, jadi cukup diperbarui tiap 30 detik.
-function LiveUptime({ baseSec, since }: { baseSec: number; since: number }) {
-  const { lang } = useI18n();
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const elapsed = Math.max(0, (now - since) / 1000);
-  return <>{formatDuration(baseSec + elapsed, lang)}</>;
 }
 
 function InfoRow({

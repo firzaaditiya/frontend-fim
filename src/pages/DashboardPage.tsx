@@ -122,13 +122,14 @@ interface VerifyResult {
   verified_at: string;
 }
 
-type Panel = 'metrics' | 'blocks' | 'settings' | 'quarantined';
+type Panel = 'metrics' | 'blocks' | 'settings' | 'quarantined' | 'status';
 
 const NO_FAILURES: Record<Panel, boolean> = {
   metrics: false,
   blocks: false,
   settings: false,
   quarantined: false,
+  status: false,
 };
 
 const ACTION_TONE: Record<string, 'danger' | 'warning' | 'muted'> = {
@@ -222,6 +223,7 @@ export default function DashboardPage() {
         blocks: blocksRes.status === 'rejected',
         settings: settingsRes.status === 'rejected',
         quarantined: quarantinedRes.status === 'rejected',
+        status: statusRes.status === 'rejected',
       });
       if (metricsRes.status === 'fulfilled') {
         setMetrics(metricsRes.value.data.metrics || []);
@@ -385,7 +387,7 @@ export default function DashboardPage() {
         description={
           <>
             {t('dash.releaseConfirmDesc')}
-            <span className="mt-2 block truncate rounded border border-border bg-background/60 px-2 py-1 font-mono text-[10px] text-muted-foreground">
+            <span className="mt-2 block truncate rounded border border-border bg-background/60 px-2 py-1 font-mono text-xs text-muted-foreground">
               {releaseTarget?.file_path}
             </span>
           </>
@@ -402,7 +404,7 @@ export default function DashboardPage() {
       {loadError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-[11px] text-danger"
+          className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-xs text-danger"
         >
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{t(loadError)}</span>
@@ -412,7 +414,7 @@ export default function DashboardPage() {
       {verifyError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning"
+          className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning"
         >
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{verifyError}</span>
@@ -422,7 +424,7 @@ export default function DashboardPage() {
       {stats && stats.total_files === 0 && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning"
+          className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning"
         >
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
@@ -490,7 +492,7 @@ export default function DashboardPage() {
           description={t('dash.scanPerformanceDesc')}
           icon={<Activity className="h-4 w-4" />}
           actions={
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {t('dash.avg')}{' '}
               <span className="font-mono text-accent">
                 {metrics.length > 0 ? `${avgMs} ms` : '—'}
@@ -505,7 +507,7 @@ export default function DashboardPage() {
                   <Timer className="h-3 w-3 text-accent" />
                   {t('dash.responseTime')}
                 </span>
-                <span className="font-mono text-[10px] text-foreground">
+                <span className="font-mono text-xs text-foreground">
                   {lastMetric ? `${lastMetric.elapsed_ms} ms` : '—'}
                 </span>
               </div>
@@ -569,7 +571,7 @@ export default function DashboardPage() {
                   <Cpu className="h-3 w-3 text-info" />
                   {t('dash.heapMemory')}
                 </span>
-                <span className="font-mono text-[10px] text-foreground">
+                <span className="font-mono text-xs text-foreground">
                   {lastMetric ? formatBytes(lastMetric.mem_alloc_bytes) : '—'}
                 </span>
               </div>
@@ -692,13 +694,34 @@ export default function DashboardPage() {
             <StatusRow
               label={t('dash.lastVerified')}
               value={
-                lastVerified
+                failed.status ? (
+                  // Status tidak terbaca: nilai lama tidak boleh tampil
+                  // seolah masih berlaku.
+                  <span role="alert" className="flex items-center gap-1.5">
+                    {t('dash.verifyStatusUnknown')}
+                    <button
+                      type="button"
+                      onClick={() => void loadData()}
+                      className="font-medium text-accent underline-offset-2 hover:underline"
+                    >
+                      {t('common.retry')}
+                    </button>
+                  </span>
+                ) : lastVerified
                   ? lastVerified.chain_valid
                     ? `${formatRelative(lastVerified.verified_at, lang)} · ${t('dash.chainOk')}${lastVerified.head_block_id ? ` (${lastVerified.head_block_id})` : ''}`
                     : `${formatRelative(lastVerified.verified_at, lang)} · ${t('dash.chainBroken')}`
                   : t('common.never')
               }
-              tone={lastVerified ? (lastVerified.chain_valid ? 'success' : 'danger') : 'muted'}
+              tone={
+                failed.status
+                  ? 'warning'
+                  : lastVerified
+                    ? lastVerified.chain_valid
+                      ? 'success'
+                      : 'danger'
+                    : 'muted'
+              }
               icon={<ShieldCheck className="h-3 w-3" />}
             />
           </div>
@@ -709,14 +732,14 @@ export default function DashboardPage() {
             </p>
             <div className="space-y-1.5">
               {failed.settings ? (
-                <p role="alert" className="text-[11px] text-danger">{t('common.loadFailed')}</p>
+                <p role="alert" className="text-xs text-danger">{t('common.loadFailed')}</p>
               ) : (settings?.watch_paths ?? []).length === 0 ? (
-                <p className="text-[11px] text-muted-foreground">{t('dash.notConfigured')}</p>
+                <p className="text-xs text-muted-foreground">{t('dash.notConfigured')}</p>
               ) : (
                 settings?.watch_paths.map((path) => (
                   <p
                     key={path}
-                    className="truncate rounded-md border border-border bg-background/50 px-2 py-1.5 font-mono text-[10px] text-muted-foreground"
+                    className="truncate rounded-md border border-border bg-background/50 px-2 py-1.5 font-mono text-xs text-muted-foreground"
                     title={path}
                   >
                     {path}
@@ -727,7 +750,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="mt-4 border-t border-border pt-4">
-            <div className="mb-2 flex items-center justify-between text-[10px]">
+            <div className="mb-2 flex items-center justify-between text-xs">
               <span className="text-muted-foreground">{t('dash.integrityHealth')}</span>
               <span
                 className={`font-mono ${safePercentage === 100 ? 'text-success' : 'text-danger'}`}
@@ -747,7 +770,7 @@ export default function DashboardPage() {
 
           {verify && (
             <div
-              className={`mt-4 rounded-lg border p-2.5 text-[10px] ${
+              className={`mt-4 rounded-lg border p-2.5 text-xs ${
                 verify.valid
                   ? 'border-success/30 bg-success/10 text-success'
                   : 'border-danger/30 bg-danger/10 text-danger'
@@ -781,7 +804,7 @@ export default function DashboardPage() {
           actions={
             <Link
               to="/audit-trail"
-              className="inline-flex items-center gap-1 text-[10px] font-medium text-accent transition-colors hover:text-accent/80"
+              className="inline-flex items-center gap-1 text-xs font-medium text-accent transition-colors hover:text-accent/80"
             >
               {t('dash.viewAll')}
               <ArrowRight className="h-3 w-3" />
@@ -819,7 +842,7 @@ export default function DashboardPage() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] font-medium text-foreground">
+                    <p className="truncate text-xs font-medium text-foreground">
                       {basename(block.file_path)}
                     </p>
                     <p className="truncate text-[9px] text-muted-foreground">
@@ -874,7 +897,7 @@ export default function DashboardPage() {
               berarti backend tidak terjangkau, bukan "tidak ada anomali". */}
           {stats &&
             ((stats.total_anomalies ?? 0) > 0 ? (
-              <div className="mt-4 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-[10px] text-warning">
+              <div className="mt-4 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-xs text-warning">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
                   {t('dash.anomaliesRecordedMsg', {
@@ -883,7 +906,7 @@ export default function DashboardPage() {
                 </span>
               </div>
             ) : (
-              <div className="mt-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 p-2.5 text-[10px] text-success">
+              <div className="mt-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 p-2.5 text-xs text-success">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{t('dash.noAnomaliesMsg')}</span>
               </div>
@@ -933,7 +956,7 @@ export default function DashboardPage() {
                     <Lock className="h-3.5 w-3.5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-mono text-[11px] text-foreground" title={file.file_path}>
+                    <p className="truncate font-mono text-xs text-foreground" title={file.file_path}>
                       {file.file_path}
                     </p>
                     <p className="text-[9px] text-muted-foreground">
@@ -1009,7 +1032,7 @@ function StatCard({
       >
         {value}
       </p>
-      <p className="mt-0.5 text-[10px] text-muted-foreground">{hint}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
     </div>
   );
 }
@@ -1063,7 +1086,7 @@ function StatusRow({
   }[tone];
 
   return (
-    <div className="flex items-center justify-between gap-2 text-[10px]">
+    <div className="flex items-center justify-between gap-2 text-xs">
       <span className="flex items-center gap-1.5 text-muted-foreground">
         {icon}
         {label}
@@ -1084,11 +1107,11 @@ function QuickMetric({
 }) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface px-2.5 py-2">
-      <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {icon}
         {label}
       </span>
-      <span className="font-mono text-[11px] font-semibold text-foreground">{value}</span>
+      <span className="font-mono text-xs font-semibold text-foreground">{value}</span>
     </div>
   );
 }
