@@ -188,7 +188,7 @@ export interface QuarantinedFile {
 export const getQuarantinedList = () =>
   api.get<{ files: QuarantinedFile[]; count: number }>('/quarantine/list');
 
-export interface ReleaseResult {
+interface ReleaseResult {
   message: string;
   restored_mode: string;
   restored_original: boolean;

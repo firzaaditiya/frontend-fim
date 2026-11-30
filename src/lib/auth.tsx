@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, useCallback } f
 import type { ReactNode } from 'react';
 import { getMe, logout as apiLogout } from './api';
 
-export type UserRole = 'super_admin' | 'auditor';
+type UserRole = 'super_admin' | 'auditor';
 
 interface AuthContextType {
   role: UserRole | null;
