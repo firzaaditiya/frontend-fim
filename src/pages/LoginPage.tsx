@@ -177,7 +177,7 @@ export default function LoginPage() {
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-foreground">{feature.title}</p>
-                  <p className="mt-0.5 max-w-md text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-0.5 max-w-md text-xs leading-relaxed text-muted-foreground">
                     {feature.text}
                   </p>
                 </div>
@@ -186,7 +186,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="relative flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-[10px] text-muted-foreground">
+        <div className="relative flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-xs text-muted-foreground">
           <span>{t('login.footerEnv')}</span>
         </div>
       </section>
@@ -221,7 +221,7 @@ export default function LoginPage() {
               <h2 className="text-lg font-semibold tracking-tight text-foreground">
                 {mode === 'login' ? t('login.signInTitle') : t('login.setupTitle')}
               </h2>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {mode === 'login' ? t('login.signInSubtitle') : t('login.setupSubtitle')}
               </p>
             </div>
@@ -229,7 +229,7 @@ export default function LoginPage() {
             {showExpired && !notice && !error && (
               <div
                 role="status"
-                className="mb-4 flex items-start gap-2 rounded-lg border border-info/30 bg-info/10 p-2.5 text-[11px] text-info"
+                className="mb-4 flex items-start gap-2 rounded-lg border border-info/30 bg-info/10 p-2.5 text-xs text-info"
               >
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{t('login.sessionExpired')}</span>
@@ -239,7 +239,7 @@ export default function LoginPage() {
             {notice && (
               <div
                 role="status"
-                className="mb-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 p-2.5 text-[11px] text-success"
+                className="mb-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 p-2.5 text-xs text-success"
               >
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{notice}</span>
@@ -249,7 +249,7 @@ export default function LoginPage() {
             {error && (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-2.5 text-[11px] text-danger"
+                className="mb-4 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-2.5 text-xs text-danger"
               >
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span id="login-error">{error}</span>
@@ -348,7 +348,7 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-5 flex items-center justify-end border-t border-border pt-4 text-[10px] text-muted-foreground">
+            <div className="mt-5 flex items-center justify-end border-t border-border pt-4 text-xs text-muted-foreground">
               <button
                 type="button"
                 onClick={() => switchMode(mode === 'login' ? 'setup' : 'login')}
@@ -359,7 +359,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-2 text-[10px]">
+          <div className="mt-5 grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-lg border border-border bg-surface px-3 py-2.5">
               <p className="font-semibold text-foreground">{t('role.superAdmin')}</p>
               <p className="mt-0.5 text-muted-foreground">{t('login.superAdminAccess')}</p>
@@ -372,7 +372,7 @@ export default function LoginPage() {
 
           {/* Keterangan lingkungan untuk layar kecil: panel hero
               disembunyikan di bawah lg. */}
-          <p className="mt-4 text-center text-[10px] text-muted-foreground lg:hidden">
+          <p className="mt-4 text-center text-xs text-muted-foreground lg:hidden">
             {t('login.footerEnv')}
           </p>
         </div>

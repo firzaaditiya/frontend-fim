@@ -332,7 +332,7 @@ export default function AuditTrailPage() {
       {verifyError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning"
+          className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning"
         >
           <ShieldX className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
@@ -344,7 +344,7 @@ export default function AuditTrailPage() {
 
       {verify && (
         <div
-          className={`flex items-start gap-2.5 rounded-lg border p-3 text-[11px] ${
+          className={`flex items-start gap-2.5 rounded-lg border p-3 text-xs ${
             verify.valid
               ? 'border-success/30 bg-success/10 text-success'
               : 'border-danger/30 bg-danger/10 text-danger'
@@ -374,7 +374,7 @@ export default function AuditTrailPage() {
       {baselineError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning"
+          className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning"
         >
           <ShieldX className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="font-semibold">{baselineError}</p>
@@ -384,7 +384,7 @@ export default function AuditTrailPage() {
       {baseline && (
         <div
           role="status"
-          className={`flex items-start gap-2.5 rounded-lg border p-3 text-[11px] ${
+          className={`flex items-start gap-2.5 rounded-lg border p-3 text-xs ${
             baseline.match
               ? 'border-success/30 bg-success/10 text-success'
               : 'border-warning/30 bg-warning/10 text-warning'
@@ -435,7 +435,7 @@ export default function AuditTrailPage() {
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder={t('audit.searchPlaceholder')}
-              className="w-full rounded-lg border border-input bg-background/70 py-2 pl-8 pr-3 text-[11px] text-foreground placeholder:text-muted-foreground/50 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/15"
+              className="w-full rounded-lg border border-input bg-background/70 py-2 pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/15"
             />
           </div>
           <Button type="submit" variant="secondary" size="sm">
@@ -446,7 +446,7 @@ export default function AuditTrailPage() {
 
       <Card padded={false}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-[11px]">
+          <table className="w-full min-w-[820px] text-left text-xs">
             <thead>
               <tr className="border-b border-border bg-surface/60 text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
                 <th className="px-4 py-2.5 font-semibold">{t('audit.colBlock')}</th>
@@ -462,7 +462,7 @@ export default function AuditTrailPage() {
               {loading ? (
                 <tr>
                   <td colSpan={7}>
-                    <div className="flex items-center justify-center gap-2 py-12 text-[11px] text-muted-foreground">
+                    <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
                       <Spinner className="h-4 w-4 text-accent" />
                       {t('audit.loadingBlocks')}
                     </div>
@@ -486,14 +486,14 @@ export default function AuditTrailPage() {
                         highlighted ? 'bg-danger/[0.06]' : ''
                       }`}
                     >
-                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[10px] text-accent">
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-accent">
                         {block.id}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2.5 text-[10px] text-muted-foreground">
+                      <td className="whitespace-nowrap px-4 py-2.5 text-xs text-muted-foreground">
                         {formatDateTime(block.timestamp, lang)}
                       </td>
                       <td className="max-w-[280px] px-4 py-2.5">
-                        <p className="truncate text-[11px] text-foreground" title={block.file_path}>
+                        <p className="truncate text-xs text-foreground" title={block.file_path}>
                           {basename(block.file_path)}
                         </p>
                         <p
@@ -550,7 +550,7 @@ export default function AuditTrailPage() {
         </div>
 
         {data && totalPages > 1 && (
-          <div className="flex flex-col gap-2 border-t border-border px-4 py-3 text-[10px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 border-t border-border px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <span>
               {t('audit.showing', {
                 from: (page - 1) * limit + 1,
@@ -587,7 +587,7 @@ export default function AuditTrailPage() {
         )}
       </Card>
 
-      <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground/70">
         <Link2 className="h-3 w-3" />
         {t('audit.ledgerNote')}
       </p>
@@ -607,7 +607,7 @@ export default function AuditTrailPage() {
         description={
           <>
             {t('audit.releaseDesc')}
-            <span className="mt-2 block truncate rounded border border-border bg-background/60 px-2 py-1 font-mono text-[10px] text-muted-foreground">
+            <span className="mt-2 block truncate rounded border border-border bg-background/60 px-2 py-1 font-mono text-xs text-muted-foreground">
               {releaseTarget?.file_path}
             </span>
           </>
@@ -629,7 +629,7 @@ export default function AuditTrailPage() {
 function QuarantineBadge({ block }: { block: Block }) {
   const { t } = useI18n();
   if (block.action === 'DELETED') {
-    return <span className="text-[10px] text-muted-foreground/50">—</span>;
+    return <span className="text-xs text-muted-foreground/50">—</span>;
   }
   if (block.quarantined) {
     return (
@@ -645,7 +645,7 @@ function QuarantineBadge({ block }: { block: Block }) {
       </Badge>
     );
   }
-  return <span className="text-[10px] text-muted-foreground/50">—</span>;
+  return <span className="text-xs text-muted-foreground/50">—</span>;
 }
 
 function BlockDrawer({
@@ -699,7 +699,7 @@ function BlockDrawer({
             <h2 className="mt-1 font-mono text-sm font-semibold text-accent">{block.id}</h2>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Badge tone={ACTION_TONE[block.action] ?? 'muted'}>{block.action}</Badge>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {formatDateTime(block.timestamp, lang)}
               </span>
             </div>
@@ -718,7 +718,7 @@ function BlockDrawer({
           <section>
             <SectionLabel>{t('audit.file')}</SectionLabel>
             <div className="mt-1.5 flex items-start gap-2 rounded-lg border border-border bg-background/50 p-2.5">
-              <p className="min-w-0 flex-1 break-all font-mono text-[10px] leading-relaxed text-foreground">
+              <p className="min-w-0 flex-1 break-all font-mono text-xs leading-relaxed text-foreground">
                 {block.file_path}
               </p>
               <CopyButton value={block.file_path} />
@@ -738,7 +738,7 @@ function BlockDrawer({
               </span>
             </div>
             {block.quarantine_err && (
-              <div className="mt-2 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-2.5 text-[10px] text-danger">
+              <div className="mt-2 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-2.5 text-xs text-danger">
                 <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
                 <span className="break-all">{block.quarantine_err}</span>
               </div>
@@ -749,11 +749,11 @@ function BlockDrawer({
             <SectionLabel>{t('audit.hashChain')}</SectionLabel>
             {(block.old_mode || block.new_mode) && (
               <div className="rounded-lg border border-border bg-background/50 px-2.5 py-2">
-                <div className="flex items-center justify-between gap-2 text-[10px]">
+                <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">{t('audit.oldMode')}</span>
                   <span className="font-mono text-foreground">{block.old_mode ?? '—'}</span>
                 </div>
-                <div className="mt-1 flex items-center justify-between gap-2 text-[10px]">
+                <div className="mt-1 flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">{t('audit.newMode')}</span>
                   <span className="font-mono text-foreground">{block.new_mode ?? '—'}</span>
                 </div>
@@ -763,18 +763,18 @@ function BlockDrawer({
             <HashRow label={t('audit.newHash')} value={block.new_hash} />
             <HashRow label={t('audit.prevBlock')} value={block.prev_block_hash} />
             <HashRow label={t('audit.blockHash')} value={block.block_hash} />
-            <div className="flex items-center justify-between gap-2 text-[10px]">
+            <div className="flex items-center justify-between gap-2 text-xs">
               <span className="text-muted-foreground">{t('audit.hashVersion')}</span>
               <span className="font-mono text-foreground">v{block.hash_version ?? 1}</span>
             </div>
             {block.actor && (
-              <div className="flex items-center justify-between gap-2 text-[10px]">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-muted-foreground">{t('audit.actor')}</span>
                 <span className="text-right text-foreground">{block.actor}</span>
               </div>
             )}
             {block.detail && (
-              <div className="flex items-start justify-between gap-2 text-[10px]">
+              <div className="flex items-start justify-between gap-2 text-xs">
                 <span className="shrink-0 text-muted-foreground">{t('audit.detail')}</span>
                 <span className="text-right leading-relaxed text-foreground">{block.detail}</span>
               </div>
@@ -783,7 +783,7 @@ function BlockDrawer({
               <HashRow label={t('audit.baselineDigest')} value={block.baseline_digest} />
             )}
             {typeof block.baseline_count === 'number' && (
-              <div className="flex items-center justify-between gap-2 text-[10px]">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-muted-foreground">{t('audit.baselineCount')}</span>
                 <span className="font-mono text-foreground">{block.baseline_count}</span>
               </div>
@@ -791,11 +791,11 @@ function BlockDrawer({
           </section>
 
           <div className="rounded-lg border border-border bg-surface p-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold text-foreground">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
               <Link2 className="h-3 w-3 text-accent" />
               {t('audit.integrityChain')}
             </p>
-            <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {t('audit.integrityChainDesc')}
             </p>
           </div>
@@ -814,7 +814,7 @@ function BlockDrawer({
           </div>
         )}
         {isAuditor && block.quarantined && (
-          <div className="border-t border-border px-5 py-4 text-center text-[10px] text-muted-foreground">
+          <div className="border-t border-border px-5 py-4 text-center text-xs text-muted-foreground">
             {t('audit.auditorReadOnly')}
           </div>
         )}

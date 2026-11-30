@@ -174,7 +174,7 @@ export function Card({
                 <h2 className="text-sm font-semibold tracking-tight text-foreground">{title}</h2>
               )}
               {description && (
-                <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   {description}
                 </p>
               )}
@@ -212,7 +212,7 @@ export function Field({
         </label>
       )}
       {children}
-      {hint && <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{hint}</p>}
     </div>
   );
 }

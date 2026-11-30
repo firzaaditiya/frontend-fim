@@ -91,7 +91,7 @@ const TABS: Array<{ value: Tab; labelKey: string; icon: ReactNode }> = [
 ];
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-input bg-background/70 px-3 py-2.5 text-[11px] text-foreground placeholder:text-muted-foreground/50 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-lg border border-input bg-background/70 px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60';
 
 export default function SettingsPage() {
   const { isAuditor, isAdmin } = useAuth();
@@ -375,7 +375,7 @@ export default function SettingsPage() {
       />
 
       {isAuditor && (
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-[11px] text-warning">
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
           {t('settings.auditorBanner')}
         </div>
       )}
@@ -481,7 +481,7 @@ export default function SettingsPage() {
                   : t('settings.enableMaintenance')}
               </Button>
             </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               {t('settings.monitorControlNote')}
             </p>
           </Card>
@@ -511,7 +511,7 @@ export default function SettingsPage() {
                 {t('settings.updateBaseline')}
               </Button>
             </div>
-            <div className="mt-3 grid gap-2 text-[10px] leading-relaxed text-muted-foreground sm:grid-cols-2">
+            <div className="mt-3 grid gap-2 text-xs leading-relaxed text-muted-foreground sm:grid-cols-2">
               <p className="rounded-lg border border-border bg-background/40 p-2.5">
                 {t('settings.initBaselineNote')}
               </p>
@@ -606,7 +606,7 @@ export default function SettingsPage() {
                 />
               </Field>
             </div>
-            <div className="mt-4 rounded-lg border border-border bg-background/40 p-2.5 text-[10px] leading-relaxed text-muted-foreground">
+            <div className="mt-4 rounded-lg border border-border bg-background/40 p-2.5 text-xs leading-relaxed text-muted-foreground">
               {t('settings.scanNote')}
             </div>
           </Card>
@@ -631,7 +631,7 @@ export default function SettingsPage() {
           >
             <div className="space-y-4">
               {(settings?.telegram_token_from_env || settings?.telegram_chat_id_from_env) && (
-                <div className="rounded-lg border border-border bg-background/40 p-2.5 text-[10px] leading-relaxed text-muted-foreground">
+                <div className="rounded-lg border border-border bg-background/40 p-2.5 text-xs leading-relaxed text-muted-foreground">
                   {t('settings.telegramEnvNote')}
                 </div>
               )}
@@ -681,7 +681,7 @@ export default function SettingsPage() {
                   {t('settings.sendTest')}
                 </Button>
               </div>
-              <p className="text-[10px] leading-relaxed text-muted-foreground">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {t('settings.testTelegramNote')}
               </p>
             </div>
@@ -718,7 +718,7 @@ export default function SettingsPage() {
                 {t('settings.runBackup')}
               </Button>
             </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               {t('settings.backupNote')}
             </p>
           </Card>
@@ -743,7 +743,7 @@ export default function SettingsPage() {
               }
             >
               {settings?.auditor_configured && (
-                <div className="mb-4 rounded-lg border border-border bg-background/40 px-2.5 py-2 text-[10px] text-muted-foreground">
+                <div className="mb-4 rounded-lg border border-border bg-background/40 px-2.5 py-2 text-xs text-muted-foreground">
                   {t('settings.activeAccount')}{' '}
                   <span className="font-mono text-success">{settings.auditor_username}</span>.{' '}
                   {t('settings.rotateNote')}
@@ -795,7 +795,7 @@ export default function SettingsPage() {
             padded={false}
           >
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] text-left text-[10px]">
+              <table className="w-full min-w-[520px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-border bg-surface/60 text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
                     <th className="px-4 py-2.5 font-semibold">{t('settings.capability')}</th>
@@ -856,14 +856,14 @@ export default function SettingsPage() {
                  [t('settings.secStorage'), t('settings.secStorageDesc')],
                ].map(([title, text]) => (
                 <div key={title} className="rounded-lg border border-border bg-background/40 p-2.5">
-                  <p className="text-[10px] font-semibold text-foreground">{title}</p>
-                  <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">{text}</p>
+                  <p className="text-xs font-semibold text-foreground">{title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{text}</p>
                 </div>
               ))}
             </div>
           </Card>
 
-          <div className="rounded-lg border border-border bg-surface p-3 text-[10px] leading-relaxed text-muted-foreground">
+          <div className="rounded-lg border border-border bg-surface p-3 text-xs leading-relaxed text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 text-foreground">
               <Webhook className="h-3 w-3 text-accent" />
               {t('settings.note')}
