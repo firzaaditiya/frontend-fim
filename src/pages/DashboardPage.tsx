@@ -122,13 +122,14 @@ interface VerifyResult {
   verified_at: string;
 }
 
-type Panel = 'metrics' | 'blocks' | 'settings' | 'quarantined';
+type Panel = 'metrics' | 'blocks' | 'settings' | 'quarantined' | 'status';
 
 const NO_FAILURES: Record<Panel, boolean> = {
   metrics: false,
   blocks: false,
   settings: false,
   quarantined: false,
+  status: false,
 };
 
 const ACTION_TONE: Record<string, 'danger' | 'warning' | 'muted'> = {
@@ -222,6 +223,7 @@ export default function DashboardPage() {
         blocks: blocksRes.status === 'rejected',
         settings: settingsRes.status === 'rejected',
         quarantined: quarantinedRes.status === 'rejected',
+        status: statusRes.status === 'rejected',
       });
       if (metricsRes.status === 'fulfilled') {
         setMetrics(metricsRes.value.data.metrics || []);
@@ -692,13 +694,34 @@ export default function DashboardPage() {
             <StatusRow
               label={t('dash.lastVerified')}
               value={
-                lastVerified
+                failed.status ? (
+                  // Status tidak terbaca: nilai lama tidak boleh tampil
+                  // seolah masih berlaku.
+                  <span role="alert" className="flex items-center gap-1.5">
+                    {t('dash.verifyStatusUnknown')}
+                    <button
+                      type="button"
+                      onClick={() => void loadData()}
+                      className="font-medium text-accent underline-offset-2 hover:underline"
+                    >
+                      {t('common.retry')}
+                    </button>
+                  </span>
+                ) : lastVerified
                   ? lastVerified.chain_valid
                     ? `${formatRelative(lastVerified.verified_at, lang)} · ${t('dash.chainOk')}${lastVerified.head_block_id ? ` (${lastVerified.head_block_id})` : ''}`
                     : `${formatRelative(lastVerified.verified_at, lang)} · ${t('dash.chainBroken')}`
                   : t('common.never')
               }
-              tone={lastVerified ? (lastVerified.chain_valid ? 'success' : 'danger') : 'muted'}
+              tone={
+                failed.status
+                  ? 'warning'
+                  : lastVerified
+                    ? lastVerified.chain_valid
+                      ? 'success'
+                      : 'danger'
+                    : 'muted'
+              }
               icon={<ShieldCheck className="h-3 w-3" />}
             />
           </div>
