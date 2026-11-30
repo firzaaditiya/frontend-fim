@@ -2,7 +2,7 @@
 
 [Bahasa Indonesia](README.md)
 
-**Version 1.7.1** (`package.json`; matches the backend release). The
+**Version 1.8.0** (`package.json`; matches the backend release). The
 application version is shown only on the System page after sign-in.
 
 Web dashboard for FIM (File Integrity Monitoring): watch scan status,
@@ -27,6 +27,7 @@ The ranges in `package.json` start at the versions locked in
 | recharts | 3.8.1 |
 | lucide-react | 1.16.0 |
 | ESLint | 10.14.0 |
+| Vitest / Testing Library (dev) | 5.1.2 / 16.3.3 |
 
 ## Development
 
@@ -68,14 +69,29 @@ same-origin check accepts requests from the dev server. `strictPort` is
 on: if port 3000 is taken, the dev server fails instead of moving to
 another port.
 
+## Tests
+
+```bash
+npm test             # Vitest: API error mapping (ID/EN), PanelError, LiveUptime
+```
+
+Tests sit next to the code (`src/**/*.test.ts(x)`) and are not part of
+`dist/`. CI (`.github/workflows/ci.yml`) runs `npm ci`, lint, test, build
+and `npm audit --omit=dev` on every push and pull request.
+
 ## Production build
 
 ```bash
 npm ci
 npm run lint
+npm test
 npm run build        # tsc -b && vite build → dist/
 npm run preview      # local preview on port 4173
 ```
+
+**Production currently** serves `dist/` with PM2 (`:3001`) behind the
+existing proxy; to update it, copy the new `dist/` into the folder PM2
+serves. Static Nginx below is an alternative for new hosts.
 
 `dist/` is not committed. In production, Nginx serves `dist/` directly as
 static files (no Node on the server) and forwards `/api/` to the backend
@@ -123,17 +139,25 @@ stored in `localStorage` as `fim_lang`.
 - Live updates use SSE (`/api/v1/events`) with reconnect backoff up to 15
   seconds; polling runs only while SSE is disconnected.
 
+## Docker (local development only)
+
+This `Dockerfile` is used by `docker compose up --build` in the backend
+repository (dashboard at `http://localhost:8088`). Docker is not used on
+the production server.
+
 ## Dependency security
 
-`npm audit --omit=dev`: 0 vulnerabilities in production dependencies.
-`npm audit` reports 9 moderate findings, all dev-only, from `minimatch` in
-the ESLint chain; none of it ends up in `dist/`.
+`npm audit` and `npm audit --omit=dev`: 0 vulnerabilities (v1.8.0). CI
+fails the build when a production dependency has a vulnerability.
 
-## Related documents (Indonesian)
+## Related documents
 
-- [ANALISA-v1.7.0.md](ANALISA-v1.7.0.md) — audit findings for this
+- [CHANGELOG.md](CHANGELOG.md) — changes per version.
+- [ANALISA-v1.8.0.md](ANALISA-v1.8.0.md) (Indonesian) — v1.8.0 items for this
   repository.
-- [KRITIK-UI-UX.md](KRITIK-UI-UX.md) — review of flows, error states and
+- [ANALISA-v1.7.0.md](ANALISA-v1.7.0.md) (Indonesian) — audit findings for this
+  repository.
+- [KRITIK-UI-UX.md](KRITIK-UI-UX.md) (Indonesian) — review of flows, error states and
   accessibility.
 
 ## License

@@ -1,9 +1,9 @@
-# Kritik UI/UX FIM v1.7.0
+# Kritik UI/UX FIM
 
 Telaah tertulis atas lima halaman dasbor (Login, Dashboard, Audit Trail,
 Settings, System) dari kode `src/pages` dan `src/components`.
 
-## Status v1.7.0
+## Status (v1.8.0)
 
 Usulan yang tidak mengubah tema, warna, maupun tata letak sudah
 dikerjakan memakai komponen dan token yang ada:
@@ -14,13 +14,13 @@ dikerjakan memakai komponen dan token yang ada:
 | U-02 | Selesai | Notice "sesi berakhir" di halaman login (`auth.tsx`, `LoginPage.tsx`) |
 | U-03 | Selesai | Pesan 429 membaca header `Retry-After` |
 | U-05 | Selesai | Petunjuk 8–72 karakter di mode setup |
-| U-06 | Selesai | `PanelError` per panel di Dashboard dan tabel Audit Trail |
+| U-06 | Selesai | `PanelError` per panel di Dashboard dan tabel Audit Trail; sejak v1.8.0 juga penanda "status tidak diketahui" pada *Terakhir diverifikasi* |
 | U-07 | Selesai | `NextScanCountdown` berdetak sendiri; halaman tidak dirender ulang tiap detik |
 | U-09 | Selesai | Tombol "Verifikasi baseline" di Audit Trail |
 | U-11 | Selesai | Toast saat clipboard tidak tersedia |
 | U-12 | Selesai | `LiveUptime` di halaman System |
-| U-04 | Tidak dikerjakan | Mengubah ukuran huruf = mengubah tampilan |
-| U-08 | Tidak dikerjakan | Tata letak kartu di ponsel = mengubah tata letak |
+| U-04 | Selesai (v1.8.0, disetujui) | Isi tabel, teks bantuan, notice, dan baris detail 12 px; label uppercase, tombol, badge, dan sidebar tetap |
+| U-08 | Ditunda (keputusan v1.8.0) | Tata letak kartu di ponsel = mengubah tata letak |
 
 Prioritas: **P1** menyesatkan operator pada situasi keamanan, **P2**
 menghambat operator memperbaiki masalah sendiri, **P3** penyempurnaan.

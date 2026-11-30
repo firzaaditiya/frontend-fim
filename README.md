@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-**Versi 1.7.1** (`package.json`; sama dengan rilis backend). Versi aplikasi
+**Versi 1.8.0** (`package.json`; sama dengan rilis backend). Versi aplikasi
 hanya ditampilkan di halaman Sistem setelah login.
 
 Dasbor web untuk FIM (File Integrity Monitoring): memantau status
@@ -27,6 +27,7 @@ Rentang di `package.json` dimulai dari versi yang terkunci di
 | recharts | 3.8.1 |
 | lucide-react | 1.16.0 |
 | ESLint | 10.14.0 |
+| Vitest / Testing Library (dev) | 5.1.2 / 16.3.3 |
 
 ## Pengembangan
 
@@ -69,14 +70,29 @@ same-origin backend tidak menolak request dari dev server. `strictPort`
 aktif: bila port 3000 terpakai, dev server gagal start alih-alih pindah
 port.
 
+## Tes
+
+```bash
+npm test             # Vitest: pemetaan error API (ID/EN), PanelError, LiveUptime
+```
+
+Tes berada di samping kodenya (`src/**/*.test.ts(x)`) dan tidak ikut ke
+`dist/`. CI (`.github/workflows/ci.yml`) menjalankan `npm ci`, lint, test,
+build, dan `npm audit --omit=dev` untuk setiap push dan pull request.
+
 ## Build produksi
 
 ```bash
 npm ci
 npm run lint
+npm test
 npm run build        # tsc -b && vite build → dist/
 npm run preview      # pratinjau lokal di port 4173
 ```
+
+**Produksi saat ini** menyajikan `dist/` dengan PM2 (`:3001`) di balik
+proxy yang sudah ada; untuk memperbarui, salin `dist/` baru ke folder yang
+disajikan PM2. Nginx statis di bawah ini adalah alternatif untuk host baru.
 
 `dist/` tidak di-commit. Di produksi, Nginx menyajikan isi `dist/`
 langsung sebagai berkas statis (tanpa Node di server) dan meneruskan
@@ -123,14 +139,21 @@ disimpan di `localStorage` sebagai `fim_lang`.
 - Pembaruan realtime memakai SSE (`/api/v1/events`) dengan reconnect
   backoff hingga 15 detik; polling hanya berjalan saat SSE terputus.
 
+## Docker (khusus pengembangan lokal)
+
+`Dockerfile` di sini dipakai oleh `docker compose up --build` di
+repository backend (dasbor di `http://localhost:8088`). Docker tidak
+dipakai di server produksi.
+
 ## Keamanan dependensi
 
-`npm audit --omit=dev`: 0 kerentanan pada dependensi produksi.
-`npm audit` melaporkan 9 temuan moderate yang semuanya dev-only, berasal
-dari `minimatch` di rantai ESLint; tidak ikut dalam `dist/`.
+`npm audit` dan `npm audit --omit=dev`: 0 kerentanan (v1.8.0). CI
+menggagalkan build bila dependensi produksi punya kerentanan.
 
 ## Dokumen terkait
 
+- [CHANGELOG.md](CHANGELOG.md) — perubahan per versi.
+- [ANALISA-v1.8.0.md](ANALISA-v1.8.0.md) — butir v1.8.0 untuk repository ini.
 - [ANALISA-v1.7.0.md](ANALISA-v1.7.0.md) — temuan audit untuk repository ini.
 - [KRITIK-UI-UX.md](KRITIK-UI-UX.md) — telaah alur, keadaan error, dan
   aksesibilitas.
