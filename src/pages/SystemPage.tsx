@@ -22,6 +22,7 @@ import { getSystemInfo, type SystemInfo } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { formatDuration, formatNumber } from '../lib/format';
 import { Badge, Button, Card, LoadingBlock, PageHeader, Toast } from '../components/ui';
+import { LiveUptime } from '../components/LiveUptime';
 
 function osLabel(os: string): string {
   if (os === 'windows') return 'Windows';
@@ -307,19 +308,6 @@ export default function SystemPage() {
       {toast && <Toast message={toast.text} tone={toast.tone} onClose={() => setToast(null)} />}
     </div>
   );
-}
-
-// Uptime yang terus berjalan tanpa memuat ulang info sistem. Tampilan
-// beresolusi menit, jadi cukup diperbarui tiap 30 detik.
-function LiveUptime({ baseSec, since }: { baseSec: number; since: number }) {
-  const { lang } = useI18n();
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const elapsed = Math.max(0, (now - since) / 1000);
-  return <>{formatDuration(baseSec + elapsed, lang)}</>;
 }
 
 function InfoRow({
